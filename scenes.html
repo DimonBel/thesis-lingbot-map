@@ -81,9 +81,9 @@
   <div class="eyebrow">Thesis showcase · LingBot-Map · multi-scene follow-up</div>
   <h1>LingBot-Map across thesis scenes
     <small>The same 6-frame fp16 run on every scene — baseline mesh vs LingBot-Map point cloud</small></h1>
-  <p class="lede">Every scene below was run with the identical recipe as the templeRing primary result: 6 frames, canonical 518-px crop, <code>num_scale_frames=2</code>, <code>camera_num_iterations=1</code>, <code>keyframe_interval=1</code>, <code>kv_window=64</code>, fp16 safetensors checkpoint, SDPA, per-frame outputs offloaded to CPU, on the same 4 GB GTX 1650 SUPER. Each card shows the thesis baseline mesh (where a web GLB exists) next to the LingBot-Map point cloud, with the measured runtime and memory. Scenes are not aligned to their baselines; each viewer auto-frames its own model. The point cloud simply stacks the depth unprojected from each frame (confidence &gt; 1.5, voxel grid, no TSDF/ICP fusion), so visible ghosting between frames is the raw model output.</p>
+  <p class="lede">All 12 thesis scenes now have a LingBot-Map six-frame run: templeRing’s deep-dive (6-frame result, 12-frame confidence-collapse evidence, memory notes) is on the <a href="./index.html">main page</a>, and the other 11 scene cards are below. Every scene below was run with the identical recipe as the templeRing primary result: 6 frames, canonical 518-px crop, <code>num_scale_frames=2</code>, <code>camera_num_iterations=1</code>, <code>keyframe_interval=1</code>, <code>kv_window=64</code>, fp16 safetensors checkpoint, SDPA, per-frame outputs offloaded to CPU, on the same 4 GB GTX 1650 SUPER. Each card shows the thesis baseline mesh (where a web GLB exists) next to the LingBot-Map point cloud, with the measured runtime and memory. Scenes are not aligned to their baselines; each viewer auto-frames its own model. The point cloud simply stacks the depth unprojected from each frame (confidence &gt; 1.5, voxel grid, no TSDF/ICP fusion), so visible ghosting between frames is the raw model output.</p>
   <div class="links"><a class="primary" href="./index.html">← LingBot-Map on templeRing (main page)</a><a href="./index.html#result">templeRing result</a><a href="./index.html#compare">templeRing vs baseline</a><a href="https://github.com/Robbyant/lingbot-map" target="_blank" rel="noopener">GitHub · Robbyant/lingbot-map</a><a href="https://huggingface.co/robbyant/lingbot-map" target="_blank" rel="noopener">HF model</a><a href="https://arxiv.org/abs/2604.14141" target="_blank" rel="noopener">Paper</a></div>
-  <div class="toc"><a href="#bust">bust</a><a href="#ganesha">ganesha</a><a href="#fine_octopus">fine_octopus</a><a href="#fine_dino_skull">fine_dino_skull</a><a href="#fine_plant">fine_plant</a><a href="#dinoRing">dinoRing</a><a href="#fine_flower">fine_flower</a><a href="#templeSparse">templeSparse</a></div>
+  <div class="toc"><a href="#bust">bust</a><a href="#ganesha">ganesha</a><a href="#fine_octopus">fine_octopus</a><a href="#fine_dino_skull">fine_dino_skull</a><a href="#fine_plant">fine_plant</a><a href="#dinoRing">dinoRing</a><a href="#fine_fence">fine_fence</a><a href="#fine_flower">fine_flower</a><a href="#templeSparse">templeSparse</a><a href="#dinoSparse">dinoSparse</a><a href="#ignatius">ignatius</a></div>
 </div></header>
 <main class="wrap">
   <section class="scene-block" id="bust">
@@ -93,7 +93,7 @@
       <div class="viewer-card">
         <div class="head"><div class="name">Thesis baseline · mesh <span class="pill">export-only, 47 views</span></div><div class="meta">60,000 faces · 54,537 vertices · 2.18 MB GLB</div></div>
         <model-viewer src="./assets/baseline_bust.glb" alt="Thesis baseline mesh of bust" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1"></model-viewer>
-        <div class="caption">Web-optimised copy of the thesis <code>object_display.glb</code> (160,784 faces, 14.77 MB source, 480,668 vertices); source manifest: 47 views, 459.1 s export, peak RSS 4,841.8 MB, peak VRAM 620.0 MB. Encoding: texture 1024×354. Source: <code>showcase/_shared/baseline/bust.glb</code>.</div>
+        <div class="caption">Web-optimised copy of the thesis baseline mesh (160,784 faces, 14.77 MB source, 480,668 vertices); source manifest: 47 views, 459.1 s export, peak RSS 4,841.8 MB, peak VRAM 620.0 MB. Encoding: texture 1024×354. Source: <code>showcase/_shared/baseline/bust.glb</code>.</div>
       </div>
       <div class="viewer-card">
         <div class="head"><div class="name">LingBot-Map · point cloud <span class="pill ok">6 frames</span></div><div class="meta">289,165 points · 0 faces · 4.34 MB GLB</div></div>
@@ -119,7 +119,7 @@
       <div class="viewer-card">
         <div class="head"><div class="name">Thesis baseline · mesh <span class="pill">export-only, 55 views</span></div><div class="meta">59,996 faces · 70,850 vertices · 3.10 MB GLB</div></div>
         <model-viewer src="./assets/baseline_ganesha.glb" alt="Thesis baseline mesh of ganesha" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1"></model-viewer>
-        <div class="caption">Web-optimised copy of the thesis <code>object_display.glb</code> (342,530 faces, 25.29 MB source, 1,024,488 vertices); source manifest: 55 views, 305.7 s export, peak RSS 10,235.8 MB, peak VRAM 606.0 MB. Encoding: texture 1024×303. Source: <code>showcase/_shared/baseline/ganesha.glb</code>.</div>
+        <div class="caption">Web-optimised copy of the thesis baseline mesh (342,530 faces, 25.29 MB source, 1,024,488 vertices); source manifest: 55 views, 305.7 s export, peak RSS 10,235.8 MB, peak VRAM 606.0 MB. Encoding: texture 1024×303. Source: <code>showcase/_shared/baseline/ganesha.glb</code>.</div>
       </div>
       <div class="viewer-card">
         <div class="head"><div class="name">LingBot-Map · point cloud <span class="pill ok">6 frames</span></div><div class="meta">254,445 points · 0 faces · 3.82 MB GLB</div></div>
@@ -145,7 +145,7 @@
       <div class="viewer-card">
         <div class="head"><div class="name">Thesis baseline · mesh <span class="pill">export-only, 51 views</span></div><div class="meta">60,000 faces · 66,880 vertices · 2.93 MB GLB</div></div>
         <model-viewer src="./assets/baseline_fine_octopus.glb" alt="Thesis baseline mesh of fine_octopus" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1"></model-viewer>
-        <div class="caption">Web-optimised copy of the thesis <code>object_display.glb</code> (167,336 faces, 12.76 MB source, 498,045 vertices); source manifest: 51 views, 165.3 s export, peak RSS 9,585.8 MB, peak VRAM 592.0 MB. Encoding: texture 1024×351. Source: <code>showcase/_shared/baseline/fine_octopus.glb</code>.</div>
+        <div class="caption">Web-optimised copy of the thesis baseline mesh (167,336 faces, 12.76 MB source, 498,045 vertices); source manifest: 51 views, 165.3 s export, peak RSS 9,585.8 MB, peak VRAM 592.0 MB. Encoding: texture 1024×351. Source: <code>showcase/_shared/baseline/fine_octopus.glb</code>.</div>
       </div>
       <div class="viewer-card">
         <div class="head"><div class="name">LingBot-Map · point cloud <span class="pill ok">6 frames</span></div><div class="meta">239,301 points · 0 faces · 3.59 MB GLB</div></div>
@@ -171,7 +171,7 @@
       <div class="viewer-card">
         <div class="head"><div class="name">Thesis baseline · mesh <span class="pill">export-only, 66 views</span></div><div class="meta">154,302 faces · 236,720 vertices · 9.57 MB GLB</div></div>
         <model-viewer src="./assets/baseline_fine_dino_skull.glb" alt="Thesis baseline mesh of fine_dino_skull" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1"></model-viewer>
-        <div class="caption">Web-optimised copy of the thesis <code>object_display.glb</code> (866,016 faces, 65.43 MB source, 2,586,676 vertices); source manifest: 66 views, 353.3 s export, peak RSS 8,768.4 MB, peak VRAM 592.0 MB. Encoding: web-optimised mesh (hub copy). Source: <code>showcase/hub/site/assets/baseline/fine_dino_skull.glb (same as triposr)</code>.</div>
+        <div class="caption">Web-optimised copy of the thesis baseline mesh (866,016 faces, 65.43 MB source, 2,586,676 vertices); source manifest: 66 views, 353.3 s export, peak RSS 8,768.4 MB, peak VRAM 592.0 MB. Encoding: web-optimised mesh (hub copy). Source: <code>showcase/hub/site/assets/baseline/fine_dino_skull.glb (same as triposr)</code>.</div>
       </div>
       <div class="viewer-card">
         <div class="head"><div class="name">LingBot-Map · point cloud <span class="pill ok">6 frames</span></div><div class="meta">282,372 points · 0 faces · 4.24 MB GLB</div></div>
@@ -197,7 +197,7 @@
       <div class="viewer-card">
         <div class="head"><div class="name">Thesis baseline · mesh <span class="pill">export-only, 45 views</span></div><div class="meta">45,122 faces · 40,608 vertices · 1.68 MB GLB</div></div>
         <model-viewer src="./assets/baseline_fine_plant.glb" alt="Thesis baseline mesh of fine_plant" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1"></model-viewer>
-        <div class="caption">Web-optimised copy of the thesis <code>object_display.glb</code> (45,122 faces, 4.47 MB source, 134,457 vertices); source manifest: 45 views, 191.2 s export, peak RSS 9,728.5 MB, peak VRAM 592.0 MB. Encoding: texture 1024×382. Source: <code>showcase/_shared/baseline/fine_plant.glb</code>.</div>
+        <div class="caption">Web-optimised copy of the thesis baseline mesh (45,122 faces, 4.47 MB source, 134,457 vertices); source manifest: 45 views, 191.2 s export, peak RSS 9,728.5 MB, peak VRAM 592.0 MB. Encoding: texture 1024×382. Source: <code>showcase/_shared/baseline/fine_plant.glb</code>.</div>
       </div>
       <div class="viewer-card">
         <div class="head"><div class="name">LingBot-Map · point cloud <span class="pill ok">6 frames</span></div><div class="meta">266,806 points · 0 faces · 4.00 MB GLB</div></div>
@@ -223,7 +223,7 @@
       <div class="viewer-card">
         <div class="head"><div class="name">Thesis baseline · mesh <span class="pill">export-only, 48 views</span></div><div class="meta">64,999 faces · 32,578 vertices · 1.95 MB GLB</div></div>
         <model-viewer src="./assets/baseline_dinoRing.glb" alt="Thesis baseline mesh of dinoRing" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1"></model-viewer>
-        <div class="caption">Web-optimised copy of the thesis <code>object_display.glb</code> (675,987 faces, 52.13 MB source, 2,027,961 vertices); source manifest: 48 views, 375.6 s export, peak RSS 8,211.8 MB, peak VRAM 616.0 MB. Encoding: vertex-colour. Source: <code>showcase/_shared/baseline/dinoRing.glb</code>.</div>
+        <div class="caption">Web-optimised copy of the thesis baseline mesh (675,987 faces, 52.13 MB source, 2,027,961 vertices); source manifest: 48 views, 375.6 s export, peak RSS 8,211.8 MB, peak VRAM 616.0 MB. Encoding: vertex-colour. Source: <code>showcase/_shared/baseline/dinoRing.glb</code>.</div>
       </div>
       <div class="viewer-card">
         <div class="head"><div class="name">LingBot-Map · point cloud <span class="pill ok">6 frames</span></div><div class="meta">270,127 points · 0 faces · 4.05 MB GLB</div></div>
@@ -242,13 +242,40 @@
       <div class="stat"><div class="v">64,999 faces</div><div class="l">BASELINE MESH · 1.95 MB GLB</div></div>
     </div>
     <div class="note" style="margin-top:14px">Peak VRAM allocated 4,072.9 MB of the card’s 4,096 MB; peak reserved 4,860.0 MB — Windows WDDM spilled the excess into shared system memory.</div>
+  </section>  <section class="scene-block" id="fine_fence">
+    <h2>fine_fence <span class="pill ok">6-frame run</span> <span class="pill">6 frames · 518×518</span></h2>
+    <p class="sub">Frames: <code>000.png, 001.png, 002.png, 003.png, 004.png, 005.png</code>. First 6 consecutive zero-padded frames (000.png … 005.png).</p>
+    <div class="split">
+      <div class="viewer-card">
+        <div class="head"><div class="name">Thesis baseline · mesh <span class="pill">export-only, 32 views</span></div><div class="meta">64,290 faces · 30,229 vertices · 1.86 MB GLB</div></div>
+        <model-viewer src="./assets/baseline_fine_fence.glb" alt="Thesis baseline mesh of fine_fence" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1"></model-viewer>
+        <div class="caption">Web-optimised copy of the thesis baseline mesh (1,951,094 faces, 143.36 MB source, 5,853,282 vertices); source manifest: 32 views, 508.0 s export, peak RSS 10,000.1 MB, peak VRAM 592.0 MB. Encoding: vertex-colour (COLOR_0), no texture. Source: <code>showcase/triposr/site/baseline/fine_fence.glb (same as hub)</code>.</div>
+      </div>
+      <div class="viewer-card">
+        <div class="head"><div class="name">LingBot-Map · point cloud <span class="pill ok">6 frames</span></div><div class="meta">272,749 points · 0 faces · 4.09 MB GLB</div></div>
+        <model-viewer src="./assets/lingbot_fine_fence_6f_points.glb" alt="LingBot-Map 6-frame point cloud of fine_fence" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1" environment-image="neutral"></model-viewer>
+        <div class="caption">Feed-forward LingBot-Map (6 frames, 518×518, fp16, scale=2, cam_iter=1, kf=1, kv=64). <code>depth_conf &gt; 1.5</code> kept 1,603,819 of 1,609,944 px (99.6 %); voxel grid diag/512 → 272,749 points. Not aligned to the baseline; coordinates centred, rotated to camera-up = +Y and scaled to a unit diagonal. No object isolation: the tabletop / backdrop is reconstructed with the object and often dominates the cloud.</div>
+      </div>
+    </div>
+    <div class="grid g4" style="margin-top:14px">
+      <div class="stat"><div class="v">518×518</div><div class="l">MODEL INPUT · 6 FRAMES</div></div>
+      <div class="stat"><div class="v">289.9 s</div><div class="l">INFERENCE · 48.31 s/FRAME</div></div>
+      <div class="stat"><div class="v">4,509.6 MB</div><div class="l">PEAK VRAM ALLOC · 5,700.0 MB RESERVED · WDDM SPILL</div></div>
+      <div class="stat"><div class="v">100 %</div><div class="l">PIXELS PASS depth_conf &gt; 1.5 (1,603,819 of 1,609,944)</div></div>
+      <div class="stat"><div class="v">272,749</div><div class="l">POINTS AFTER VOXEL diag/512</div></div>
+      <div class="stat"><div class="v">4.09 MB</div><div class="l">WEB GLB · 4.09 MB PLY IN REPO</div></div>
+      <div class="stat"><div class="v">373.6 s</div><div class="l">WHOLE PROCESS (load + infer + save) · 6 FRAMES</div></div>
+      <div class="stat"><div class="v">64,290 faces</div><div class="l">BASELINE MESH · 1.86 MB GLB</div></div>
+    </div>
+    <div class="note" style="margin-top:14px">Peak VRAM allocated 4,509.6 MB of the card’s 4,096 MB; peak reserved 5,700.0 MB — Windows WDDM spilled the excess into shared system memory.</div>
   </section>  <section class="scene-block" id="fine_flower">
     <h2>fine_flower <span class="pill ok">6-frame run</span> <span class="pill">6 frames · 518×350</span></h2>
     <p class="sub">Frames: <code>000.png, 001.png, 002.png, 003.png, 004.png, 005.png</code>. First 6 consecutive zero-padded frames (000.png … 005.png).</p>
     <div class="split">
       <div class="viewer-card">
-        <div class="head"><div class="name">Thesis baseline <span class="pill warn">not embedded</span></div><div class="meta">no web GLB</div></div>
-        <div class="caption" style="padding:14px 6px">No web-optimised baseline GLB exists for this scene. Source mesh per thesis manifest: 2,379,158 faces, 7,137,474 vertices, 176.98 MB <code>object_display.glb</code> (60 views; stage runtime 613.6 s, peak RSS 9,973.1 MB) — not embedded here.</div>
+        <div class="head"><div class="name">Thesis baseline · mesh <span class="pill">export-only, 60 views</span></div><div class="meta">64,884 faces · 31,330 vertices · 1.91 MB GLB</div></div>
+        <model-viewer src="./assets/baseline_fine_flower.glb" alt="Thesis baseline mesh of fine_flower" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1"></model-viewer>
+        <div class="caption">Web-optimised copy of the thesis baseline mesh (2,379,158 faces, 176.01 MB source, 7,137,474 vertices); source manifest: 60 views, 613.6 s export, peak RSS 9,973.1 MB, peak VRAM 592.0 MB. Encoding: vertex-colour (COLOR_0), no texture. Source: <code>showcase/triposr/site/baseline/fine_flower.glb (same as hub)</code>.</div>
       </div>
       <div class="viewer-card">
         <div class="head"><div class="name">LingBot-Map · point cloud <span class="pill ok">6 frames</span></div><div class="meta">229,721 points · 0 faces · 3.45 MB GLB</div></div>
@@ -264,7 +291,7 @@
       <div class="stat"><div class="v">229,721</div><div class="l">POINTS AFTER VOXEL diag/512</div></div>
       <div class="stat"><div class="v">3.45 MB</div><div class="l">WEB GLB · 3.45 MB PLY IN REPO</div></div>
       <div class="stat"><div class="v">189.4 s</div><div class="l">WHOLE PROCESS (load + infer + save) · 6 FRAMES</div></div>
-      <div class="stat"><div class="v">—</div><div class="l">NO WEB BASELINE</div></div>
+      <div class="stat"><div class="v">64,884 faces</div><div class="l">BASELINE MESH · 1.91 MB GLB</div></div>
     </div>
     <div class="note" style="margin-top:14px">Peak VRAM allocated 3,926.4 MB of the card’s 4,096 MB; peak reserved 4,592.0 MB — Windows WDDM spilled the excess into shared system memory.</div>
   </section>  <section class="scene-block" id="templeSparse">
@@ -272,8 +299,9 @@
     <p class="sub">Frames: <code>templeSR0001.png, templeSR0002.png, templeSR0003.png, templeSR0004.png, templeSR0005.png, templeSR0006.png</code>. First 6 frames of the 16-image sparse ring (templeSR0001.png … templeSR0006.png) — a sparse, non-consecutive coverage; frames are index-consecutive as provided. Inference wall-clock for this scene was 2,201 s (367 s/frame) because the machine was starved for RAM (~0.4 GB free, another job running concurrently); the same 518×392 shape took 90–110 s in the other scenes.</p>
     <div class="split">
       <div class="viewer-card">
-        <div class="head"><div class="name">Thesis baseline <span class="pill warn">not embedded</span></div><div class="meta">no web GLB</div></div>
-        <div class="caption" style="padding:14px 6px">No thesis baseline exists for this scene (no final/object_display.glb in obj3d-agents output; no baseline). Only the LingBot-Map result is shown.</div>
+        <div class="head"><div class="name">Thesis baseline · mesh <span class="pill">export-only, 16 views</span></div><div class="meta">60,000 faces · 78,889 vertices · 3.41 MB GLB</div></div>
+        <model-viewer src="./assets/baseline_templeSparse.glb" alt="Thesis baseline mesh of templeSparse" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1"></model-viewer>
+        <div class="caption">Web-optimised copy of the thesis baseline mesh (312,746 faces, 23.83 MB source, 938,238 vertices); source manifest: 16 views, 344.2 s export, peak RSS 7,898.1 MB, peak VRAM 656.0 MB. Encoding: texture 1024×550 (WebP baseColor). Source: <code>showcase/triposr/site/baseline/templeSparse.glb (same as hub); source templeSparseRing/final/object_display.glb</code>.</div>
       </div>
       <div class="viewer-card">
         <div class="head"><div class="name">LingBot-Map · point cloud <span class="pill ok">6 frames</span></div><div class="meta">238,816 points · 0 faces · 3.58 MB GLB</div></div>
@@ -289,11 +317,62 @@
       <div class="stat"><div class="v">238,816</div><div class="l">POINTS AFTER VOXEL diag/1600</div></div>
       <div class="stat"><div class="v">3.58 MB</div><div class="l">WEB GLB · 3.58 MB PLY IN REPO</div></div>
       <div class="stat"><div class="v">2,276.3 s</div><div class="l">WHOLE PROCESS (load + infer + save) · 6 FRAMES</div></div>
-      <div class="stat"><div class="v">—</div><div class="l">NO WEB BASELINE</div></div>
+      <div class="stat"><div class="v">60,000 faces</div><div class="l">BASELINE MESH · 3.41 MB GLB</div></div>
     </div>
     <div class="note" style="margin-top:14px">Peak VRAM allocated 4,072.9 MB of the card’s 4,096 MB; peak reserved 4,860.0 MB — Windows WDDM spilled the excess into shared system memory.</div>
-  </section>  <div class="note" style="margin-top:22px"><strong>Not run in this pass:</strong> <code>fine_fence</code> — skipped at the time-box — square 518×518 scenes took ~7 min each with heavy WDDM spill; no web baseline GLB exists for this scene (manifest: 1.95 M faces, 144 MB source); <code>dinoSparse</code> — not run — the batch was stopped at the time-box after the machine stalled for ~36 min on templeSparse; <code>ignatius</code> — not run — the batch was stopped at the time-box; its notebook frames are 1920×1080 (every 4th source frame) and would crop to 518×294</div>
-
+  </section>  <section class="scene-block" id="dinoSparse">
+    <h2>dinoSparse <span class="pill ok">6-frame run</span> <span class="pill">6 frames · 518×392</span></h2>
+    <p class="sub">Frames: <code>dinoSR0001.png, dinoSR0002.png, dinoSR0003.png, dinoSR0004.png, dinoSR0005.png, dinoSR0006.png</code>. First 6 frames of the 16-image sparse ring (dinoSR0001.png … dinoSR0006.png) — sparse, non-consecutive coverage; frames are index-consecutive as provided. The baseline mesh is the exported 16-view dinoSparseRing thesis mesh.</p>
+    <div class="split">
+      <div class="viewer-card">
+        <div class="head"><div class="name">Thesis baseline · mesh <span class="pill">export-only, 16 views</span></div><div class="meta">60,000 faces · 67,916 vertices · 3.01 MB GLB</div></div>
+        <model-viewer src="./assets/baseline_dinoSparse.glb" alt="Thesis baseline mesh of dinoSparse" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1"></model-viewer>
+        <div class="caption">Web-optimised copy of the thesis baseline mesh (568,578 faces, 42.08 MB source, 1,705,734 vertices); source manifest: 16 views, 388.7 s export, peak RSS 8,066.3 MB, peak VRAM 693.0 MB. Encoding: texture 1024×604 (WebP baseColor). Source: <code>showcase/triposr/site/baseline/dinoSparse.glb (same as hub); source dinoSparseRing/final/object_display.glb</code>.</div>
+      </div>
+      <div class="viewer-card">
+        <div class="head"><div class="name">LingBot-Map · point cloud <span class="pill ok">6 frames</span></div><div class="meta">250,123 points · 0 faces · 3.75 MB GLB</div></div>
+        <model-viewer src="./assets/lingbot_dinoSparse_6f_points.glb" alt="LingBot-Map 6-frame point cloud of dinoSparse" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1" environment-image="neutral"></model-viewer>
+        <div class="caption">Feed-forward LingBot-Map (6 frames, 518×392, fp16, scale=2, cam_iter=1, kf=1, kv=64). <code>depth_conf &gt; 1.5</code> kept 250,602 of 1,218,336 px (20.6 %); voxel grid diag/1600 → 250,123 points. Not aligned to the baseline; coordinates centred, rotated to camera-up = +Y and scaled to a unit diagonal. No object isolation: the tabletop / backdrop is reconstructed with the object and often dominates the cloud.</div>
+      </div>
+    </div>
+    <div class="grid g4" style="margin-top:14px">
+      <div class="stat"><div class="v">518×392</div><div class="l">MODEL INPUT · 6 FRAMES</div></div>
+      <div class="stat"><div class="v">183.1 s</div><div class="l">INFERENCE · 30.52 s/FRAME</div></div>
+      <div class="stat"><div class="v">4,072.9 MB</div><div class="l">PEAK VRAM ALLOC · 4,860.0 MB RESERVED · WDDM SPILL</div></div>
+      <div class="stat"><div class="v">21 %</div><div class="l">PIXELS PASS depth_conf &gt; 1.5 (250,602 of 1,218,336)</div></div>
+      <div class="stat"><div class="v">250,123</div><div class="l">POINTS AFTER VOXEL diag/1600</div></div>
+      <div class="stat"><div class="v">3.75 MB</div><div class="l">WEB GLB · 3.75 MB PLY IN REPO</div></div>
+      <div class="stat"><div class="v">335.8 s</div><div class="l">WHOLE PROCESS (load + infer + save) · 6 FRAMES</div></div>
+      <div class="stat"><div class="v">60,000 faces</div><div class="l">BASELINE MESH · 3.01 MB GLB</div></div>
+    </div>
+    <div class="note" style="margin-top:14px">Peak VRAM allocated 4,072.9 MB of the card’s 4,096 MB; peak reserved 4,860.0 MB — Windows WDDM spilled the excess into shared system memory.</div>
+  </section>  <section class="scene-block" id="ignatius">
+    <h2>ignatius <span class="pill ok">6-frame run</span> <span class="pill">6 frames · 518×294</span></h2>
+    <p class="sub">Frames: <code>000001.jpg, 000005.jpg, 000009.jpg, 000013.jpg, 000017.jpg, 000021.jpg</code>. First 6 in filename order = every 4th source frame (000001, 000005, 000009, 000013, 000017, 000021.jpg), 1920×1080 → canonical crop to 518×294. Ordering is by filename index; temporal order is assumed from the numbering.</p>
+    <div class="split">
+      <div class="viewer-card">
+        <div class="head"><div class="name">Thesis baseline · mesh <span class="pill">export-only, 66 views</span></div><div class="meta">58,120 faces · 38,260 vertices · 1.68 MB GLB</div></div>
+        <model-viewer src="./assets/baseline_ignatius.glb" alt="Thesis baseline mesh of ignatius" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1"></model-viewer>
+        <div class="caption">Web-optimised copy of the thesis baseline mesh (58,120 faces, 5.90 MB source, 173,761 vertices); source manifest: 66 views, 498.4 s export. Encoding: texture 1024×603 (WebP baseColor). Source: <code>showcase/triposr/site/baseline/ignatius.glb (same as hub); source iter2_coverage/final/object.glb</code>.</div>
+      </div>
+      <div class="viewer-card">
+        <div class="head"><div class="name">LingBot-Map · point cloud <span class="pill ok">6 frames</span></div><div class="meta">194,733 points · 0 faces · 2.92 MB GLB</div></div>
+        <model-viewer src="./assets/lingbot_ignatius_6f_points.glb" alt="LingBot-Map 6-frame point cloud of ignatius" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1" environment-image="neutral"></model-viewer>
+        <div class="caption">Feed-forward LingBot-Map (6 frames, 518×294, fp16, scale=2, cam_iter=1, kf=1, kv=64). <code>depth_conf &gt; 1.5</code> kept 676,665 of 913,752 px (74.1 %); voxel grid diag/1600 → 194,733 points. Not aligned to the baseline; coordinates centred, rotated to camera-up = +Y and scaled to a unit diagonal. No object isolation: the tabletop / backdrop is reconstructed with the object and often dominates the cloud.</div>
+      </div>
+    </div>
+    <div class="grid g4" style="margin-top:14px">
+      <div class="stat"><div class="v">518×294</div><div class="l">MODEL INPUT · 6 FRAMES</div></div>
+      <div class="stat"><div class="v">120.1 s</div><div class="l">INFERENCE · 20.01 s/FRAME</div></div>
+      <div class="stat"><div class="v">3,731.0 MB</div><div class="l">PEAK VRAM ALLOC · 4,302.0 MB RESERVED · WDDM SPILL</div></div>
+      <div class="stat"><div class="v">74 %</div><div class="l">PIXELS PASS depth_conf &gt; 1.5 (676,665 of 913,752)</div></div>
+      <div class="stat"><div class="v">194,733</div><div class="l">POINTS AFTER VOXEL diag/1600</div></div>
+      <div class="stat"><div class="v">2.92 MB</div><div class="l">WEB GLB · 2.92 MB PLY IN REPO</div></div>
+      <div class="stat"><div class="v">198.7 s</div><div class="l">WHOLE PROCESS (load + infer + save) · 6 FRAMES</div></div>
+      <div class="stat"><div class="v">58,120 faces</div><div class="l">BASELINE MESH · 1.68 MB GLB</div></div>
+    </div>
+    <div class="note" style="margin-top:14px">Peak VRAM allocated 3,731.0 MB of the card’s 4,096 MB; peak reserved 4,302.0 MB — Windows WDDM spilled the excess into shared system memory.</div>
+  </section>
   <footer>Identical pipeline and caveats as the <a href="./index.html#gaps">main page’s Known gaps</a> (point cloud, not a mesh; no object isolation; reduced fp16/SDPA settings; VRAM at or past the 4,096 MB card limit with WDDM spill where noted; arbitrary non-metric world frame). Source links: <a href="https://github.com/Robbyant/lingbot-map" target="_blank" rel="noopener">GitHub</a> · <a href="https://huggingface.co/robbyant/lingbot-map" target="_blank" rel="noopener">HF model</a> · <a href="https://arxiv.org/abs/2604.14141" target="_blank" rel="noopener">arXiv 2604.14141</a>. Upstream demo, not thesis data, is not shown here.</footer>
 </main>
 </body>
