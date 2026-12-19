@@ -79,7 +79,7 @@
   <div class="wrap">
     <div class="eyebrow">Thesis showcase · independent model study</div>
     <h1>LingBot-Map on templeRing
-      <small>Geometric Context Transformer for Streaming 3D Reconstruction (ECCV 2026) — run locally on a 4 GB GTX 1650 SUPER</small>
+      <small>Geometric Context Transformer for Streaming 3D Reconstruction (ECCV 2026) — run locally on a 4 GB GTX 1650 SUPER (with WDDM shared-memory spill)</small>
     </h1>
     <p class="lede">
       LingBot-Map is a feed-forward transformer that reconstructs a scene from a stream of unposed frames:
@@ -138,9 +138,13 @@
     <div class="stat"><div class="v">3.29 MB</div><div class="l">WEB GLB · 3.29 MB PLY IN REPO</div></div>
     <div class="stat"><div class="v">90.8 s</div><div class="l">INFERENCE · 15.1 s/FRAME (incl. 2-frame scale phase)</div></div>
     <div class="stat"><div class="v">157.5 s</div><div class="l">WHOLE PROCESS (load + move + infer + save)</div></div>
-    <div class="stat"><div class="v">4,073 MB</div><div class="l">PEAK VRAM ALLOCATED (of 4,096 MB card)</div></div>
+    <div class="stat"><div class="v">4,073 MB</div><div class="l">PEAK VRAM ALLOCATED OF 4,096 MB · 4,860 MB RESERVED → WDDM SPILL</div></div>
     <div class="stat"><div class="v">1,157.9 M</div><div class="l">PARAMETERS · 2,626 MB WEIGHTS IN MEMORY</div></div>
     <div class="stat"><div class="v">GTX 1650 SUPER</div><div class="l">4 GB VRAM · i3-10100 · 16 GB RAM</div></div>
+  </div>
+
+  <div class="note" style="margin-top:16px">
+    <strong>4 GB card — and it did not fit without spill.</strong> The 6-frame run peaked at 4,072.9 MB allocated / 4,860 MB reserved; the 12-frame run at 4,218.8 MB allocated (past the card’s 4,096 MB) / 4,962 MB reserved. Windows WDDM moved the excess into shared system memory, so these runs used part of host RAM as VRAM. On a hard-capped 4 GB device they would likely OOM.
   </div>
 
   <h2 id="compare">Baseline comparison — thesis mesh vs LingBot-Map</h2>
@@ -175,7 +179,7 @@
         <tr><td>Web GLB size</td><td>1.95 MB (source 61.9 MB)</td><td>3.29 MB</td></tr>
         <tr><td>Source of geometry</td><td>External mesh (export-only; no reconstruction stage in the manifest)</td><td>Feed-forward model output from 6 frames (pose + depth + confidence → unprojection)</td></tr>
         <tr><td>Input coverage</td><td>47 views</td><td>6 consecutive views (frames 1–6)</td></tr>
-        <tr><td>Runtime on this PC</td><td>374 s export-only (per manifest)</td><td>90.8 s inference · 157.5 s process</td></tr>
+        <tr><td>Runtime</td><td>374 s export-only (per manifest; not re-measured here)</td><td>90.8 s inference · 157.5 s process (measured here)</td></tr>
         <tr><td>Peak memory</td><td>8,219 MB RSS · 650 MB VRAM (per manifest)</td><td>4,073 MB VRAM allocated · 4,860 MB reserved · host RAM not instrumented</td></tr>
         <tr><td>Completeness</td><td>Full ring model</td><td>Partial front-facade shell, background cloth included</td></tr>
       </tbody>
@@ -219,7 +223,7 @@
   </div>
 
   <h2 id="how">How it ran on a 4 GB GPU</h2>
-  <p class="sub">Upstream targets 24–80 GB cards and recommends torch 2.8.0+cu128 with FlashInfer (needs nvcc). This machine has none of that: no CUDA toolkit, Python 3.12 only, and the read-only thesis venv’s torch 2.9.1+cu126. The route that worked: fp16 community checkpoint + SDPA + settings from the upstream “Limited GPU Memory” section and the 8 GB fork.</p>
+  <p class="sub">Upstream’s README recommends torch 2.8.0 + CUDA 12.8 and FlashInfer (which JIT-compiles CUDA kernels, so it needs nvcc); its memory guidance is qualitative — a “Running on Limited GPU Memory” section (<code>--offload_to_cpu</code>, <code>--num_scale_frames 2</code>, <code>--camera_num_iterations 1</code>) and a pointer to an 8 GB RTX 4060 fork. (The separate GGML fork quotes ≈ 21 GiB for its default q8 profile.) This machine has no CUDA toolkit and Python 3.12 only, so the route that worked was the fp16 community checkpoint + SDPA + those reduced settings + per-frame CPU offload. It did not fit cleanly in 4 GB: peak allocated was 4,072.9 MB with 4,860 MB reserved (6 frames) and 4,218.8 MB allocated / 4,962 MB reserved (12 frames) — Windows WDDM spilled the excess into shared system memory.</p>
 
   <pre><span class="c"># environment: Windows 10, i3-10100, 16 GB RAM, GTX 1650 SUPER 4 GB (sm_75), driver 621.01</span>
 <span class="c"># model code: Robbyant/lingbot-map @ 238d9d73725a60b38de36b305494a8464f73dbb6 (codeload zip; git clone hit "early EOF")</span>
@@ -229,7 +233,8 @@
 
 <span class="c"># extra deps installed into ./pydeps (NOT into the shared thesis venv): einops, requests</span>
 <span class="c"># headless run (our script, wraps the upstream model API; viser not used):</span>
-D:\UNI\THESIS\obj3d-agents\.venv\Scripts\python.exe run_lingbot.py ^
+<span class="c"># python = a Python 3.12 interpreter with torch 2.9.1+cu126 (here: the thesis project's read-only venv)</span>
+python run_lingbot.py ^
   --frames 6 --image-size 518 --fallback-sizes 448,392 ^
   --scale-frames 2 --cam-iter 1 --keyframe-interval 1 --kv-window 64 ^
   --out work/t6_518
@@ -252,7 +257,7 @@ python build_glb.py --npz work/t6_518/world_points_downsampled.npz --out final_p
     <div class="card"><div class="k">Measured on this machine</div>
       <ul class="tight">
         <li>Weights in memory: <strong>2,626 MB</strong> (1,157.9 M params; aggregator fp16 matrices, heads fp32).</li>
-        <li>After load on GPU: 2,690 MB allocated · 2,740 MB reserved · <strong>524 MB free</strong> of 4,096 MB.</li>
+        <li>After load on GPU (6-frame run): 2,690 MB allocated · 2,740 MB reserved · <strong>506 MB free</strong> (505.6 MB) of 4,096 MB. The 12-frame run measured 523.5 MB free at the same point.</li>
         <li>6-frame run: peak allocated <strong>4,072.9 MB</strong>, peak reserved 4,860 MB (WDDM spill) — phase 1 (2 scale frames) ≈ 41 s, then ≈ 12–15 s per streamed frame.</li>
         <li>12-frame run: peak allocated 4,218.8 MB, peak reserved 4,962 MB — 211.6 s total inference.</li>
         <li>Host RAM peak was not instrumented; loading holds the 2.75 GB checkpoint in host RAM before the move to GPU.</li>
@@ -274,8 +279,8 @@ python build_glb.py --npz work/t6_518/world_points_downsampled.npz --out final_p
     <li><strong>Reduced accuracy settings.</strong> fp16 third-party checkpoint instead of official fp32, SDPA instead of FlashInfer, <code>camera_num_iterations=1</code> (default 4), <code>num_scale_frames=2</code> (default 8), torch 2.9.1+cu126 instead of 2.8.0+cu128, Python 3.12 instead of 3.10.</li>
     <li><strong>Arbitrary world frame.</strong> LingBot-Map’s coordinates are not metric and not aligned to the baseline. The GLB was centred on the cloud median, uniformly scaled to a unit diagonal, and rotated so the mean camera-up of frames 1–5 maps to +Y (computed from the predicted extrinsics). No ICP/alignment to the baseline was attempted.</li>
     <li><strong>Baseline is export-only.</strong> Per <code>final/evaluation.json</code> (“an external mesh was provided, no reconstruction stage ran”); its numbers are from the thesis manifest, not re-measured here.</li>
-    <li><strong>Not measured:</strong> host RAM peak, reconstruction accuracy (no ground truth used), timings on a larger GPU. Upstream’s “~20 FPS” figure is for datacenter GPUs and is not achieved here (≈ 0.06–0.08 frames/s end-to-end).</li>
-    <li><strong>Other templeRing scenes</strong> (bust, ganesha, fine_octopus, fine_dino_skull) were not run — one scene, one short sequence, as scoped.</li>
+    <li><strong>Not measured:</strong> host RAM peak, reconstruction accuracy (no ground truth used), timings on a larger GPU. Upstream’s “~20 FPS” figure is for datacenter GPUs and is not achieved here (≈ 0.07 frames/s during streaming inference, ≈ 0.04 frames/s end-to-end including load).</li>
+    <li><strong>Other thesis scenes</strong> (bust, ganesha, fine_octopus, fine_dino_skull) were not run — one scene, one short sequence, as scoped.</li>
   </ul>
 
   <h2 id="files">Files &amp; sources</h2>
@@ -287,6 +292,7 @@ python build_glb.py --npz work/t6_518/world_points_downsampled.npz --out final_p
         <li><code>build_glb.py</code>, <code>camera_basis.py</code>, <code>preview_cloud.py</code></li>
         <li><code>results.json</code>, <code>README.md</code> — commands, checkpoint hashes, logs, errors</li>
         <li><code>site/assets/*.glb</code>, <code>lingbot_templeRing_6f_world.ply</code></li>
+        <li>Evidence screenshots (headless Edge): <a href="./evidence/shot_top.png">top</a> · <a href="./evidence/shot_result.png">result card</a> · <a href="./evidence/shot_compare.png">baseline comparison</a> · <a href="./evidence/live_top.png">live top</a> · <a href="./evidence/live_result.png">live result</a> · <a href="./evidence/live_desktop.png">live desktop (1400 px)</a> · <a href="./evidence/live_mobile_430.png">live mobile (430 px)</a></li>
       </ul>
     </div>
     <div class="card"><div class="k">Upstream &amp; checkpoint</div>
