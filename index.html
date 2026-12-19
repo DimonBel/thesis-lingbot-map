@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LingBot-Map on templeRing — thesis 3D reconstruction showcase</title>
+<script type="module" src="./model-viewer.min.js"></script>
+<style>
+  :root{
+    --bg:#0f1218; --panel:#171b24; --panel2:#1d2230; --line:#2a3142; --txt:#e7e9ee; --dim:#9aa4b8;
+    --accent:#ffb454; --accent2:#7cc4ff; --ok:#7ee2a8; --warn:#ffcf6b; --bad:#ff8b7b;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+  a{color:var(--accent2);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+  header.hero{padding:46px 0 26px;border-bottom:1px solid var(--line);background:
+    radial-gradient(1100px 420px at 12% -10%, rgba(255,180,84,.16), transparent 60%),
+    radial-gradient(900px 380px at 92% 0%, rgba(124,196,255,.12), transparent 60%)}
+  .eyebrow{font:600 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+  h1{font-size:clamp(30px,4.6vw,52px);line-height:1.06;margin:0 0 10px;letter-spacing:-.02em}
+  h1 small{display:block;font-size:.42em;letter-spacing:.01em;color:var(--dim);font-weight:500;margin-top:10px}
+  .lede{max-width:820px;color:#cfd5e2;font-size:18px;margin:14px 0 22px}
+  .links{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px}
+  .links a{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:10px;border:1px solid var(--line);
+    background:var(--panel);color:var(--txt);font-weight:600;font-size:14px}
+  .links a.primary{border-color:rgba(255,180,84,.55);background:rgba(255,180,84,.12)}
+  .links a:hover{border-color:var(--accent);text-decoration:none}
+  .links .tag{font:500 11px/1 var(--mono);color:var(--dim)}
+  h2{font-size:26px;margin:44px 0 6px;letter-spacing:-.01em}
+  h3{font-size:18px;margin:0 0 8px}
+  .sub{color:var(--dim);margin:0 0 18px;max-width:860px}
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .g4{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .card p{margin:0;color:#c9d0de}
+  .card .k{font:600 12px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .stat .v{font:700 22px/1.15 var(--sans);letter-spacing:-.01em}
+  .stat .l{font:500 12px/1.3 var(--mono);color:var(--dim);margin-top:5px}
+  .viewer-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;overflow:hidden}
+  .viewer-card .head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px;padding:4px 6px 12px}
+  .viewer-card .head .name{font-weight:700;font-size:17px}
+  .viewer-card .head .meta{font:500 12px/1.3 var(--mono);color:var(--dim)}
+  model-viewer{width:100%;height:520px;display:block;border-radius:12px;background:
+    radial-gradient(circle at 50% 42%, #232a38 0%, #171b24 62%, #12151c 100%);--poster-color:transparent}
+  .pill{display:inline-block;padding:3px 9px;border-radius:999px;font:600 11px/1.5 var(--mono);border:1px solid var(--line);color:var(--dim)}
+  .pill.ok{color:var(--ok);border-color:rgba(126,226,168,.4)}
+  .pill.warn{color:var(--warn);border-color:rgba(255,207,107,.4)}
+  .pill.bad{color:var(--bad);border-color:rgba(255,139,123,.4)}
+  .caption{color:var(--dim);font-size:13.5px;padding:10px 6px 2px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--dim);font:600 12px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+  td.num, th.num{text-align:right;font-variant-numeric:tabular-nums}
+  code{font:13px/1.5 var(--mono);background:#0c0f15;border:1px solid #232a38;border-radius:6px;padding:1px 6px;color:#dbe3f3}
+  pre{background:#0b0e14;border:1px solid var(--line);border-radius:12px;padding:16px;overflow:auto;font:12.5px/1.6 var(--mono);color:#d5deef}
+  pre .c{color:#7d8aa3}
+  ul.tight{margin:8px 0 0;padding-left:20px}
+  ul.tight li{margin:6px 0;color:#c9d0de}
+  .split{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(330px,1fr))}
+  .note{border-left:3px solid var(--accent);padding:10px 14px;background:rgba(255,180,84,.07);border-radius:0 10px 10px 0;color:#e3d9c6}
+  .gap-list li{margin:8px 0}
+  footer{margin:52px 0 40px;padding-top:20px;border-top:1px solid var(--line);color:var(--dim);font-size:13.5px}
+  .toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .toc a{font:500 12.5px/1 var(--mono);padding:6px 10px;border:1px solid var(--line);border-radius:999px;color:var(--dim)}
+  .toc a:hover{color:var(--txt);border-color:var(--accent);text-decoration:none}
+  @media (max-width:640px){ model-viewer{height:400px} }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Thesis showcase · independent model study</div>
+    <h1>LingBot-Map on templeRing
+      <small>Geometric Context Transformer for Streaming 3D Reconstruction (ECCV 2026) — run locally on a 4 GB GTX 1650 SUPER</small>
+    </h1>
+    <p class="lede">
+      LingBot-Map is a feed-forward transformer that reconstructs a scene from a stream of unposed frames:
+      for every incoming frame it predicts camera pose, depth and a confidence map, and unprojects those into a world point cloud —
+      no per-scene optimisation, no COLMAP. Below is what it produced from 6 consecutive frames of the thesis <code>templeRing</code> sequence
+      on this machine, next to the thesis baseline mesh.
+    </p>
+    <div class="links">
+      <a class="primary" href="https://github.com/Robbyant/lingbot-map" target="_blank" rel="noopener">GitHub · Robbyant/lingbot-map</a>
+      <a class="primary" href="https://huggingface.co/robbyant/lingbot-map" target="_blank" rel="noopener">HF model · robbyant/lingbot-map</a>
+      <a href="https://arxiv.org/abs/2604.14141" target="_blank" rel="noopener">Paper · arXiv 2604.14141</a>
+      <a href="https://technology.robbyant.com/lingbot-map" target="_blank" rel="noopener">Project page</a>
+      <a href="https://github.com/Robbyant/lingbot-map-v2" target="_blank" rel="noopener">LingBot-Map 2.0</a>
+    </div>
+    <div class="toc">
+      <a href="#what">What it does</a><a href="#result">Result</a><a href="#compare">Baseline comparison</a>
+      <a href="#twelve">12-frame attempt</a><a href="#how">How it ran on 4 GB</a><a href="#gaps">Known gaps</a><a href="#files">Files &amp; sources</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <h2 id="what">What LingBot-Map does</h2>
+  <p class="sub">From the upstream README and paper: a “Geometric Context Transformer” for <em>streaming</em> 3D reconstruction —
+  coordinate grounding, dense geometric cues and long-range drift correction inside one causal transformer with a paged KV cache
+  (anchor context, pose-reference window, trajectory memory). It builds on VGGT, DINOv2 and FlashInfer, is Apache-2.0, and reports
+  ~20 FPS at 518×378 over sequences beyond 10,000 frames on datacenter GPUs.</p>
+  <div class="grid g2">
+    <div class="card"><div class="k">Input</div><p>An ordered frame stream (folder or video). Internally a DINOv2 ViT-L patch trunk plus global attention blocks; the first <code>num_scale_frames</code> frames are processed bidirectionally, the rest one-by-one through a KV cache.</p></div>
+    <div class="card"><div class="k">Output per frame</div><p>Camera pose encoding (→ intrinsics + extrinsics), a dense depth map, a depth-confidence map, and the per-frame predictions are unprojected to world points. A viser viewer (<code>demo.py</code>) shows them live.</p></div>
+    <div class="card"><div class="k">Checkpoints</div><p>Official <code>robbyant/lingbot-map/lingbot-map.pt</code> (4.63 GB, fp32). Community conversions: fp16 safetensors (<code>fastforks/lingbot-map-fp16</code>, 2.75 GB) and GGUF q8/f16 (<code>Asher-1/lingbot-map-gguf</code>) for a C++ GGML engine.</p></div>
+    <div class="card"><div class="k">What ran here</div><p>Upstream Python model code (repo snapshot <code>238d9d7</code>, 2026-12-10), <strong>fp16 safetensors checkpoint</strong>, PyTorch <code>2.9.1+cu126</code>, SDPA attention (no FlashInfer: no CUDA toolkit here), called headless through the model’s <code>inference_streaming()</code> API — viser was not used.</p></div>
+  </div>
+
+  <h2 id="result">Result — <code>templeRing</code>, 6 frames, 518×392</h2>
+  <p class="sub">Frames <code>templeR0001.png … templeR0006.png</code> (6 of 47). The point cloud is the model’s depth unprojected with its own predicted cameras, filtered at the upstream viewer’s default confidence threshold (1.5) and voxel-downsampled for the web.</p>
+
+  <div class="viewer-card">
+    <div class="head">
+      <div class="name">LingBot-Map · world point cloud <span class="pill ok">ran locally</span></div>
+      <div class="meta">219,510 points · 3.29 MB GLB · vertex colours (POINTS primitive) · drag to orbit</div>
+    </div>
+    <model-viewer src="./assets/lingbot_templeRing_6f_points.glb" alt="LingBot-Map point cloud reconstruction of the templeRing model from 6 frames"
+      camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1" environment-image="neutral"></model-viewer>
+    <div class="caption">Scene: a small stone temple model on a black backdrop / cloth. 6 consecutive frames, canonical crop to 518×392, <code>num_scale_frames=2</code>, <code>camera_num_iterations=1</code>, <code>keyframe_interval=1</code>, fp16 autocast. Only the front-facade shell seen in frames 1–5 is reconstructed — see <a href="#gaps">Known gaps</a>.</div>
+  </div>
+
+  <div class="grid g4" style="margin-top:16px">
+    <div class="stat"><div class="v">templeRing</div><div class="l">SCENE · 47 source frames</div></div>
+    <div class="stat"><div class="v">6 frames</div><div class="l">templeR0001–0006 (consecutive)</div></div>
+    <div class="stat"><div class="v">518 × 392</div><div class="l">MODEL INPUT (canonical crop of 640×480)</div></div>
+    <div class="stat"><div class="v">558,902</div><div class="l">PIXELS PASS depth_conf &gt; 1.5 (of 1,218,336)</div></div>
+    <div class="stat"><div class="v">219,510</div><div class="l">POINTS AFTER VOXEL DOWNSAMPLE (diag/400)</div></div>
+    <div class="stat"><div class="v">0 faces</div><div class="l">POINT CLOUD, NO MESH</div></div>
+    <div class="stat"><div class="v">3.29 MB</div><div class="l">WEB GLB · 3.29 MB PLY IN REPO</div></div>
+    <div class="stat"><div class="v">90.8 s</div><div class="l">INFERENCE · 15.1 s/FRAME (incl. 2-frame scale phase)</div></div>
+    <div class="stat"><div class="v">157.5 s</div><div class="l">WHOLE PROCESS (load + move + infer + save)</div></div>
+    <div class="stat"><div class="v">4,073 MB</div><div class="l">PEAK VRAM ALLOCATED (of 4,096 MB card)</div></div>
+    <div class="stat"><div class="v">1,157.9 M</div><div class="l">PARAMETERS · 2,626 MB WEIGHTS IN MEMORY</div></div>
+    <div class="stat"><div class="v">GTX 1650 SUPER</div><div class="l">4 GB VRAM · i3-10100 · 16 GB RAM</div></div>
+  </div>
+
+  <h2 id="compare">Baseline comparison — thesis mesh vs LingBot-Map</h2>
+  <p class="sub">Left: the thesis baseline <code>templeRing</code> mesh (web-optimised copy from <code>showcase/_shared/baseline</code>). Right: the LingBot-Map point cloud above. Both are shown in the same <code>&lt;model-viewer&gt;</code>; drag each independently. They are <strong>not</strong> aligned to a common frame — each is auto-framed.</p>
+  <div class="split">
+    <div class="viewer-card">
+      <div class="head">
+        <div class="name">Thesis baseline · mesh <span class="pill">export-only, 47 views</span></div>
+        <div class="meta">64,979 faces · 32,551 vertices · 1.95 MB GLB</div>
+      </div>
+      <model-viewer src="./assets/baseline_templeRing.glb" alt="Thesis baseline mesh of templeRing (external mesh, web-optimised)"
+        camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1"></model-viewer>
+      <div class="caption">Baked from a provided <code>object_display.glb</code> (819,427 faces, 61.9 MB, 2.46 M vertices); the thesis manifest records it as an export-only build — “an external mesh was provided, no reconstruction stage ran” (374 s, peak RSS 8.2 GB, peak VRAM 650 MB). Decimated to 64,979 faces and vertex-coloured for the web.</div>
+    </div>
+    <div class="viewer-card">
+      <div class="head">
+        <div class="name">LingBot-Map · point cloud <span class="pill ok">this run</span></div>
+        <div class="meta">219,510 points · 0 faces · 3.29 MB GLB</div>
+      </div>
+      <model-viewer src="./assets/lingbot_templeRing_6f_points.glb" alt="LingBot-Map point cloud of templeRing from 6 frames"
+        camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1" environment-image="neutral"></model-viewer>
+      <div class="caption">Reconstructed from scratch out of 6 frames by a feed-forward model in 90.8 s on the same GPU. No mesh, no texture, no object isolation — unprojected depth points only.</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <table>
+      <thead><tr><th>Property</th><th>Thesis baseline (templeRing.glb)</th><th>LingBot-Map (this run)</th></tr></thead>
+      <tbody>
+        <tr><td>Geometry type</td><td>Triangle mesh, vertex-coloured</td><td>Point cloud (POINTS primitive), vertex-coloured</td></tr>
+        <tr><td>Faces / points</td><td>64,979 faces · 32,551 vertices</td><td>0 faces · 219,510 points (558,902 before voxel grid)</td></tr>
+        <tr><td>Web GLB size</td><td>1.95 MB (source 61.9 MB)</td><td>3.29 MB</td></tr>
+        <tr><td>Source of geometry</td><td>External mesh (export-only; no reconstruction stage in the manifest)</td><td>Feed-forward model output from 6 frames (pose + depth + confidence → unprojection)</td></tr>
+        <tr><td>Input coverage</td><td>47 views</td><td>6 consecutive views (frames 1–6)</td></tr>
+        <tr><td>Runtime on this PC</td><td>374 s export-only (per manifest)</td><td>90.8 s inference · 157.5 s process</td></tr>
+        <tr><td>Peak memory</td><td>8,219 MB RSS · 650 MB VRAM (per manifest)</td><td>4,073 MB VRAM allocated · 4,860 MB reserved · host RAM not instrumented</td></tr>
+        <tr><td>Completeness</td><td>Full ring model</td><td>Partial front-facade shell, background cloth included</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="twelve">The 12-frame attempt — where confidence collapses</h2>
+  <p class="sub">A longer run over frames <code>templeR0001–0012</code> at the same 518×392 completed too (211.6 s, 17.6 s/frame, peak allocated 4,218.8 MB — i.e. ~123 MB past the card’s 4,096 MB, spilled to shared memory through WDDM), with <code>keyframe_interval=2</code> to bound the KV cache. But the model’s own depth confidence drops to ≈1.0 from frame 6 onward — exactly where the turntable view changes abruptly between frames 5 and 6.</p>
+
+  <div class="split">
+    <div class="viewer-card">
+      <div class="head">
+        <div class="name">12-frame cloud, <code>depth_conf &gt; 1.0</code> <span class="pill warn">low-confidence frames included</span></div>
+        <div class="meta">242,710 points · 3.64 MB GLB</div>
+      </div>
+      <model-viewer src="./assets/lingbot_templeRing_12f_conf1_points.glb" alt="LingBot-Map 12-frame point cloud including low-confidence frames 6-12, showing smeared geometry"
+        camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1" environment-image="neutral"></model-viewer>
+      <div class="caption">With the threshold lowered to 1.0 every finite pixel is kept (the confidence head’s floor is 1.0) and the smeared sheets from frames 6–12 appear behind the facade. At the upstream default threshold of 1.5 only 563,334 of 2,435,328 pixels (23.1 %) survive — all from frames 1–5, i.e. the same cloud as the 6-frame run.</div>
+    </div>
+    <div class="card">
+      <h3>Per-frame depth confidence (12-frame run)</h3>
+      <table>
+        <thead><tr><th>Frame</th><th class="num">median depth_conf</th><th class="num">pixels &gt; 1.5</th></tr></thead>
+        <tbody>
+          <tr><td>templeR0001</td><td class="num">1.70</td><td class="num">53.3 %</td></tr>
+          <tr><td>templeR0002</td><td class="num">1.65</td><td class="num">53.0 %</td></tr>
+          <tr><td>templeR0003</td><td class="num">1.77</td><td class="num">57.8 %</td></tr>
+          <tr><td>templeR0004</td><td class="num">1.72</td><td class="num">54.9 %</td></tr>
+          <tr><td>templeR0005</td><td class="num">1.71</td><td class="num">55.3 %</td></tr>
+          <tr><td>templeR0006</td><td class="num">1.01</td><td class="num">1.0 %</td></tr>
+          <tr><td>templeR0007</td><td class="num">1.01</td><td class="num">1.7 %</td></tr>
+          <tr><td>templeR0008</td><td class="num">1.00</td><td class="num">0.0 %</td></tr>
+          <tr><td>templeR0009</td><td class="num">1.00</td><td class="num">0.0 %</td></tr>
+          <tr><td>templeR0010</td><td class="num">1.00</td><td class="num">0.0 %</td></tr>
+          <tr><td>templeR0011</td><td class="num">1.00</td><td class="num">0.0 %</td></tr>
+          <tr><td>templeR0012</td><td class="num">1.00</td><td class="num">0.4 %</td></tr>
+        </tbody>
+      </table>
+      <p class="caption" style="padding:10px 0 0">The 6-frame run (keyframe_interval=1) shows the same collapse at frame 6 (1.2 % pass), so it is not caused by the keyframe setting. Poses stay smooth across all 12 frames and depth stays in a plausible range (0.51–1.29 at the 5–95 % quantiles), but the unprojected points drift. Whether the cause is the abrupt view change in the data or the reduced settings (fp16, camera_num_iterations=1) was not isolated.</p>
+    </div>
+  </div>
+
+  <h2 id="how">How it ran on a 4 GB GPU</h2>
+  <p class="sub">Upstream targets 24–80 GB cards and recommends torch 2.8.0+cu128 with FlashInfer (needs nvcc). This machine has none of that: no CUDA toolkit, Python 3.12 only, and the read-only thesis venv’s torch 2.9.1+cu126. The route that worked: fp16 community checkpoint + SDPA + settings from the upstream “Limited GPU Memory” section and the 8 GB fork.</p>
+
+  <pre><span class="c"># environment: Windows 10, i3-10100, 16 GB RAM, GTX 1650 SUPER 4 GB (sm_75), driver 621.01</span>
+<span class="c"># model code: Robbyant/lingbot-map @ 238d9d73725a60b38de36b305494a8464f73dbb6 (codeload zip; git clone hit "early EOF")</span>
+<span class="c"># checkpoint: fastforks/lingbot-map-fp16 @ 3fa1caeb3f5b9b29702a7bedf1a14316db98940b</span>
+<span class="c">#   lingbot-map-fp16.safetensors  2,753,462,312 bytes  sha256 b80d4d11…4ddd75</span>
+<span class="c">#   (fp16 rounding of robbyant/lingbot-map/lingbot-map.pt, no retraining; large matrices fp16, camera_head fp32)</span>
+
+<span class="c"># extra deps installed into ./pydeps (NOT into the shared thesis venv): einops, requests</span>
+<span class="c"># headless run (our script, wraps the upstream model API; viser not used):</span>
+D:\UNI\THESIS\obj3d-agents\.venv\Scripts\python.exe run_lingbot.py ^
+  --frames 6 --image-size 518 --fallback-sizes 448,392 ^
+  --scale-frames 2 --cam-iter 1 --keyframe-interval 1 --kv-window 64 ^
+  --out work/t6_518
+
+<span class="c"># export: depth_conf &gt; 1.5 → unproject with predicted W2C/intrinsics → voxel grid (diag/400) → PLY/npz</span>
+python export_pc.py --pred work/t6_518/predictions.pt --out-dir work/t6_518 --conf 1.5 --tag t6
+<span class="c"># web GLB: centre, rotate mean camera-up to +Y, unit diagonal, POINTS primitive, COLOR_0 uint8</span>
+python build_glb.py --npz work/t6_518/world_points_downsampled.npz --out final_points.glb --mode points --rot &lt;basis&gt;</pre>
+
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><div class="k">Memory tricks in <code>run_lingbot.py</code></div>
+      <ul class="tight">
+        <li><strong>meta-device build:</strong> model constructed under <code>torch.device("meta")</code> so no 4.63 GB fp32 random init; weights filled from safetensors with <code>load_state_dict(assign=True)</code> (keeps fp16).</li>
+        <li><strong>RoPE tables:</strong> <code>WanRotaryPosEmbed.freqs</code> is a plain attribute, not in the checkpoint → recomputed on CPU after meta-build.</li>
+        <li><strong>Heads in fp32:</strong> the fp16 file stores 32 <code>depth_head</code> tensors as fp16, but heads run with autocast disabled → both heads cast to fp32 (upstream behaviour; camera head stays fp32).</li>
+        <li><strong>SDPA backend</strong> (<code>use_sdpa=True</code>): FlashInfer unavailable (JIT needs nvcc).</li>
+        <li><strong>Low-VRAM flags</strong> (from README + 8 GB fork <code>eeee84a</code>): <code>num_scale_frames=2</code>, <code>camera_num_iterations=1</code>, per-frame outputs offloaded to CPU, <code>keyframe_interval=2</code> for the 12-frame run.</li>
+      </ul>
+    </div>
+    <div class="card"><div class="k">Measured on this machine</div>
+      <ul class="tight">
+        <li>Weights in memory: <strong>2,626 MB</strong> (1,157.9 M params; aggregator fp16 matrices, heads fp32).</li>
+        <li>After load on GPU: 2,690 MB allocated · 2,740 MB reserved · <strong>524 MB free</strong> of 4,096 MB.</li>
+        <li>6-frame run: peak allocated <strong>4,072.9 MB</strong>, peak reserved 4,860 MB (WDDM spill) — phase 1 (2 scale frames) ≈ 41 s, then ≈ 12–15 s per streamed frame.</li>
+        <li>12-frame run: peak allocated 4,218.8 MB, peak reserved 4,962 MB — 211.6 s total inference.</li>
+        <li>Host RAM peak was not instrumented; loading holds the 2.75 GB checkpoint in host RAM before the move to GPU.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="note" style="margin-top:16px">
+    <strong>Routes that did not run:</strong> <code>git clone --depth 1 https://github.com/Robbyant/lingbot-map.git</code> stalled and died with <em>“fetch-pack: unexpected disconnect while reading sideband packet / fatal: early EOF”</em> — the repo was fetched as a codeload zip instead. The GGUF/GGML C++ engine (<code>Asher-1/lingbot-map-ggml</code>, q8 1.26 GB) was inspected but not built: there is no cmake, MSVC (<code>cl</code>), gcc/clang or nvcc on this machine, and the engine code lives only in that fork with a pinned ggml submodule. The official fp32 <code>lingbot-map.pt</code> (4.63 GB) was not downloaded — the 2.75 GB fp16 safetensors was the only checkpoint fetched.
+  </div>
+
+  <h2 id="gaps">Known gaps / notes</h2>
+  <ul class="tight gap-list">
+    <li><strong>Partial coverage only.</strong> 6 of 47 frames (1–6), consecutive. The result is the front-facade shell seen from ~5 consistent viewpoints, not the full ring, and contains none of the temple’s other sides.</li>
+    <li><strong>Point cloud, not a mesh.</strong> 219,510 vertex-coloured points in a GLB <code>POINTS</code> primitive; no surface reconstruction, no texture, no normals, no watertightness. It is not directly comparable to the baseline mesh for geometry metrics.</li>
+    <li><strong>Confidence collapses at frame 6.</strong> With the upstream viewer threshold 1.5, frame 6 contributes only 1.2 % of its pixels; in the 12-frame run frames 6–12 have median depth_conf ≈ 1.0 (the head’s floor) and smear the cloud. The 6-frame showcase therefore uses only the high-confidence part. The cause (abrupt turntable view change between frames 5→6 vs reduced settings) was not isolated.</li>
+    <li><strong>No object isolation.</strong> The dark cloth/backdrop and black background are reconstructed with the object; sky masking (<code>--mask_sky</code>, ONNX skyseg) was not used — the background is not sky.</li>
+    <li><strong>VRAM is at/past the card limit.</strong> Peak allocated was 4,072.9 MB of 4,096 MB (6 frames) and 4,218.8 MB (12 frames); max reserved 4,860 / 4,962 MB means Windows WDDM spilled to shared system memory. On a system with a hard VRAM cap these runs would OOM. The script can retry at 448×336 or 392×294, but that fallback was never needed and is untested here.</li>
+    <li><strong>Reduced accuracy settings.</strong> fp16 third-party checkpoint instead of official fp32, SDPA instead of FlashInfer, <code>camera_num_iterations=1</code> (default 4), <code>num_scale_frames=2</code> (default 8), torch 2.9.1+cu126 instead of 2.8.0+cu128, Python 3.12 instead of 3.10.</li>
+    <li><strong>Arbitrary world frame.</strong> LingBot-Map’s coordinates are not metric and not aligned to the baseline. The GLB was centred on the cloud median, uniformly scaled to a unit diagonal, and rotated so the mean camera-up of frames 1–5 maps to +Y (computed from the predicted extrinsics). No ICP/alignment to the baseline was attempted.</li>
+    <li><strong>Baseline is export-only.</strong> Per <code>final/evaluation.json</code> (“an external mesh was provided, no reconstruction stage ran”); its numbers are from the thesis manifest, not re-measured here.</li>
+    <li><strong>Not measured:</strong> host RAM peak, reconstruction accuracy (no ground truth used), timings on a larger GPU. Upstream’s “~20 FPS” figure is for datacenter GPUs and is not achieved here (≈ 0.06–0.08 frames/s end-to-end).</li>
+    <li><strong>Other templeRing scenes</strong> (bust, ganesha, fine_octopus, fine_dino_skull) were not run — one scene, one short sequence, as scoped.</li>
+  </ul>
+
+  <h2 id="files">Files &amp; sources</h2>
+  <div class="grid g2">
+    <div class="card"><div class="k">This project</div>
+      <ul class="tight">
+        <li><code>run_lingbot.py</code> — headless streaming inference (meta-load, SDPA, OOM fallback list)</li>
+        <li><code>export_pc.py</code> — depth unprojection, confidence filter, voxel grid, PLY/npz</li>
+        <li><code>build_glb.py</code>, <code>camera_basis.py</code>, <code>preview_cloud.py</code></li>
+        <li><code>results.json</code>, <code>README.md</code> — commands, checkpoint hashes, logs, errors</li>
+        <li><code>site/assets/*.glb</code>, <code>lingbot_templeRing_6f_world.ply</code></li>
+      </ul>
+    </div>
+    <div class="card"><div class="k">Upstream &amp; checkpoint</div>
+      <ul class="tight">
+        <li><a href="https://github.com/Robbyant/lingbot-map" target="_blank" rel="noopener">github.com/Robbyant/lingbot-map</a> (Apache-2.0; snapshot <code>238d9d7</code>)</li>
+        <li><a href="https://huggingface.co/robbyant/lingbot-map" target="_blank" rel="noopener">huggingface.co/robbyant/lingbot-map</a> (official <code>lingbot-map.pt</code>)</li>
+        <li><a href="https://huggingface.co/fastforks/lingbot-map-fp16" target="_blank" rel="noopener">huggingface.co/fastforks/lingbot-map-fp16</a> (used; rev <code>3fa1caeb</code>)</li>
+        <li><a href="https://github.com/ureeey/lingbot-map-rtx4060-8g/commit/eeee84a89cc97c1e39b736b46df4ee315275700b" target="_blank" rel="noopener">8 GB fork commit eeee84a</a> (flag reference)</li>
+        <li><a href="https://github.com/Asher-1/lingbot-map-ggml" target="_blank" rel="noopener">Asher-1/lingbot-map-ggml</a> · <a href="https://huggingface.co/Asher-1/lingbot-map-gguf" target="_blank" rel="noopener">GGUF weights</a> (not used)</li>
+      </ul>
+    </div>
+  </div>
+
+  <footer>
+    Independent thesis showcase — inference ran locally on the data under <code>obj3d-agents/output/scenes/templeRing</code>; no raw input photos are published here, only rendered model output.
+    LingBot-Map © Robbyant Team, Apache-2.0. Citation: Chen et al., “Geometric Context Transformer for Streaming 3D Reconstruction”, ECCV 2026, pp. 293–314; arXiv:2604.14141.
+  </footer>
+</main>
+</body>
+</html>
