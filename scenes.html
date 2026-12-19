@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LingBot-Map across thesis scenes — 6-frame runs</title>
+<script type="module" src="./model-viewer.min.js"></script>
+<style>
+  :root{
+    --bg:#0f1218; --panel:#171b24; --panel2:#1d2230; --line:#2a3142; --txt:#e7e9ee; --dim:#9aa4b8;
+    --accent:#ffb454; --accent2:#7cc4ff; --ok:#7ee2a8; --warn:#ffcf6b; --bad:#ff8b7b;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+  a{color:var(--accent2);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+  header.hero{padding:46px 0 26px;border-bottom:1px solid var(--line);background:
+    radial-gradient(1100px 420px at 12% -10%, rgba(255,180,84,.16), transparent 60%),
+    radial-gradient(900px 380px at 92% 0%, rgba(124,196,255,.12), transparent 60%)}
+  .eyebrow{font:600 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+  h1{font-size:clamp(30px,4.6vw,52px);line-height:1.06;margin:0 0 10px;letter-spacing:-.02em}
+  h1 small{display:block;font-size:.42em;letter-spacing:.01em;color:var(--dim);font-weight:500;margin-top:10px}
+  .lede{max-width:820px;color:#cfd5e2;font-size:18px;margin:14px 0 22px}
+  .links{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px}
+  .links a{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:10px;border:1px solid var(--line);
+    background:var(--panel);color:var(--txt);font-weight:600;font-size:14px}
+  .links a.primary{border-color:rgba(255,180,84,.55);background:rgba(255,180,84,.12)}
+  .links a:hover{border-color:var(--accent);text-decoration:none}
+  .links .tag{font:500 11px/1 var(--mono);color:var(--dim)}
+  h2{font-size:26px;margin:44px 0 6px;letter-spacing:-.01em}
+  h3{font-size:18px;margin:0 0 8px}
+  .sub{color:var(--dim);margin:0 0 18px;max-width:860px}
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .g4{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .card p{margin:0;color:#c9d0de}
+  .card .k{font:600 12px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .stat .v{font:700 22px/1.15 var(--sans);letter-spacing:-.01em}
+  .stat .l{font:500 12px/1.3 var(--mono);color:var(--dim);margin-top:5px}
+  .viewer-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;overflow:hidden}
+  .viewer-card .head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px;padding:4px 6px 12px}
+  .viewer-card .head .name{font-weight:700;font-size:17px}
+  .viewer-card .head .meta{font:500 12px/1.3 var(--mono);color:var(--dim)}
+  model-viewer{width:100%;height:520px;display:block;border-radius:12px;background:
+    radial-gradient(circle at 50% 42%, #232a38 0%, #171b24 62%, #12151c 100%);--poster-color:transparent}
+  .pill{display:inline-block;padding:3px 9px;border-radius:999px;font:600 11px/1.5 var(--mono);border:1px solid var(--line);color:var(--dim)}
+  .pill.ok{color:var(--ok);border-color:rgba(126,226,168,.4)}
+  .pill.warn{color:var(--warn);border-color:rgba(255,207,107,.4)}
+  .pill.bad{color:var(--bad);border-color:rgba(255,139,123,.4)}
+  .caption{color:var(--dim);font-size:13.5px;padding:10px 6px 2px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--dim);font:600 12px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+  td.num, th.num{text-align:right;font-variant-numeric:tabular-nums}
+  code{font:13px/1.5 var(--mono);background:#0c0f15;border:1px solid #232a38;border-radius:6px;padding:1px 6px;color:#dbe3f3}
+  pre{background:#0b0e14;border:1px solid var(--line);border-radius:12px;padding:16px;overflow:auto;font:12.5px/1.6 var(--mono);color:#d5deef}
+  pre .c{color:#7d8aa3}
+  ul.tight{margin:8px 0 0;padding-left:20px}
+  ul.tight li{margin:6px 0;color:#c9d0de}
+  .split{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(330px,1fr))}
+  .note{border-left:3px solid var(--accent);padding:10px 14px;background:rgba(255,180,84,.07);border-radius:0 10px 10px 0;color:#e3d9c6}
+  .gap-list li{margin:8px 0}
+  footer{margin:52px 0 40px;padding-top:20px;border-top:1px solid var(--line);color:var(--dim);font-size:13.5px}
+  .toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .toc a{font:500 12.5px/1 var(--mono);padding:6px 10px;border:1px solid var(--line);border-radius:999px;color:var(--dim)}
+  .toc a:hover{color:var(--txt);border-color:var(--accent);text-decoration:none}
+  @media (max-width:640px){ model-viewer{height:400px} }
+
+  .scene-block{margin-top:46px;padding-top:8px;border-top:1px solid var(--line)}
+  .scene-block:first-of-type{border-top:none}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <div class="eyebrow">Thesis showcase · LingBot-Map · multi-scene follow-up</div>
+  <h1>LingBot-Map across thesis scenes
+    <small>The same 6-frame fp16 run on every scene — baseline mesh vs LingBot-Map point cloud</small></h1>
+  <p class="lede">Every scene below was run with the identical recipe as the templeRing primary result: 6 frames, canonical 518-px crop, <code>num_scale_frames=2</code>, <code>camera_num_iterations=1</code>, <code>keyframe_interval=1</code>, <code>kv_window=64</code>, fp16 safetensors checkpoint, SDPA, per-frame outputs offloaded to CPU, on the same 4 GB GTX 1650 SUPER. Each card shows the thesis baseline mesh (where a web GLB exists) next to the LingBot-Map point cloud, with the measured runtime and memory. Scenes are not aligned to their baselines; each viewer auto-frames its own model. The point cloud simply stacks the depth unprojected from each frame (confidence &gt; 1.5, voxel grid, no TSDF/ICP fusion), so visible ghosting between frames is the raw model output.</p>
+  <div class="links"><a class="primary" href="./index.html">← LingBot-Map on templeRing (main page)</a><a href="./index.html#result">templeRing result</a><a href="./index.html#compare">templeRing vs baseline</a><a href="https://github.com/Robbyant/lingbot-map" target="_blank" rel="noopener">GitHub · Robbyant/lingbot-map</a><a href="https://huggingface.co/robbyant/lingbot-map" target="_blank" rel="noopener">HF model</a><a href="https://arxiv.org/abs/2604.14141" target="_blank" rel="noopener">Paper</a></div>
+  <div class="toc"><a href="#bust">bust</a><a href="#ganesha">ganesha</a><a href="#fine_octopus">fine_octopus</a><a href="#fine_dino_skull">fine_dino_skull</a><a href="#fine_plant">fine_plant</a><a href="#dinoRing">dinoRing</a><a href="#fine_flower">fine_flower</a><a href="#templeSparse">templeSparse</a></div>
+</div></header>
+<main class="wrap">
+  <section class="scene-block" id="bust">
+    <h2>bust <span class="pill ok">6-frame run</span> <span class="pill">6 frames · 518×518</span></h2>
+    <p class="sub">Frames: <code>0.jpg, 1.jpg, 2.jpg, 3.jpg, 4.jpg, 5.jpg</code>. Portrait source frames (1504×2256) → canonical square crop; frames chosen in numeric filename order (0.jpg, 1.jpg, 2.jpg … 5.jpg — a plain lexicographic sort would pick 0, 1, 10, 12, 13, 14).</p>
+    <div class="split">
+      <div class="viewer-card">
+        <div class="head"><div class="name">Thesis baseline · mesh <span class="pill">export-only, 47 views</span></div><div class="meta">60,000 faces · 54,537 vertices · 2.18 MB GLB</div></div>
+        <model-viewer src="./assets/baseline_bust.glb" alt="Thesis baseline mesh of bust" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1"></model-viewer>
+        <div class="caption">Web-optimised copy of the thesis <code>object_display.glb</code> (160,784 faces, 14.77 MB source, 480,668 vertices); source manifest: 47 views, 459.1 s export, peak RSS 4,841.8 MB, peak VRAM 620.0 MB. Encoding: texture 1024×354. Source: <code>showcase/_shared/baseline/bust.glb</code>.</div>
+      </div>
+      <div class="viewer-card">
+        <div class="head"><div class="name">LingBot-Map · point cloud <span class="pill ok">6 frames</span></div><div class="meta">289,165 points · 0 faces · 4.34 MB GLB</div></div>
+        <model-viewer src="./assets/lingbot_bust_6f_points.glb" alt="LingBot-Map 6-frame point cloud of bust" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1" environment-image="neutral"></model-viewer>
+        <div class="caption">Feed-forward LingBot-Map (6 frames, 518×518, fp16, scale=2, cam_iter=1, kf=1, kv=64). <code>depth_conf &gt; 1.5</code> kept 813,496 of 1,609,944 px (50.5 %); voxel grid diag/800 → 289,165 points. Not aligned to the baseline; coordinates centred, rotated to camera-up = +Y and scaled to a unit diagonal. No object isolation: the tabletop / backdrop is reconstructed with the object and often dominates the cloud.</div>
+      </div>
+    </div>
+    <div class="grid g4" style="margin-top:14px">
+      <div class="stat"><div class="v">518×518</div><div class="l">MODEL INPUT · 6 FRAMES</div></div>
+      <div class="stat"><div class="v">233.1 s</div><div class="l">INFERENCE · 38.84 s/FRAME</div></div>
+      <div class="stat"><div class="v">4,509.6 MB</div><div class="l">PEAK VRAM ALLOC · 5,700.0 MB RESERVED · WDDM SPILL</div></div>
+      <div class="stat"><div class="v">51 %</div><div class="l">PIXELS PASS depth_conf &gt; 1.5 (813,496 of 1,609,944)</div></div>
+      <div class="stat"><div class="v">289,165</div><div class="l">POINTS AFTER VOXEL diag/800</div></div>
+      <div class="stat"><div class="v">4.34 MB</div><div class="l">WEB GLB · 4.34 MB PLY IN REPO</div></div>
+      <div class="stat"><div class="v">348.6 s</div><div class="l">WHOLE PROCESS (load + infer + save) · 6 FRAMES</div></div>
+      <div class="stat"><div class="v">60,000 faces</div><div class="l">BASELINE MESH · 2.18 MB GLB</div></div>
+    </div>
+    <div class="note" style="margin-top:14px">Peak VRAM allocated 4,509.6 MB of the card’s 4,096 MB; peak reserved 5,700.0 MB — Windows WDDM spilled the excess into shared system memory.</div>
+  </section>  <section class="scene-block" id="ganesha">
+    <h2>ganesha <span class="pill ok">6-frame run</span> <span class="pill">6 frames · 518×518</span></h2>
+    <p class="sub">Frames: <code>IMG_20230210_154338_jpg.rf.ea7cf1b875e67b6f0945a18a5445fb56.jpg, IMG_20230210_154341_jpg.rf.d2e4c8534c90ef99052c4d41d9b1c0a0.jpg, IMG_20230210_154344_jpg.rf.b23dcb0033d728e2815501dac1c19fa0.jpg, IMG_20230210_154347_jpg.rf.9470df50af0137f6d5c2b057045f12df.jpg, IMG_20230210_154349_jpg.rf.c4d65ce8997473d3e773be44802f4f63.jpg, IMG_20230210_154352_jpg.rf.14b47d7aaebc11129a2a5990cdb1f952.jpg</code>. Frames are the first 6 in filename order, which is chronological by the embedded capture timestamp (IMG_20230210_154338, …154341, …154344, …154347, …154349, …154352).</p>
+    <div class="split">
+      <div class="viewer-card">
+        <div class="head"><div class="name">Thesis baseline · mesh <span class="pill">export-only, 55 views</span></div><div class="meta">59,996 faces · 70,850 vertices · 3.10 MB GLB</div></div>
+        <model-viewer src="./assets/baseline_ganesha.glb" alt="Thesis baseline mesh of ganesha" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1"></model-viewer>
+        <div class="caption">Web-optimised copy of the thesis <code>object_display.glb</code> (342,530 faces, 25.29 MB source, 1,024,488 vertices); source manifest: 55 views, 305.7 s export, peak RSS 10,235.8 MB, peak VRAM 606.0 MB. Encoding: texture 1024×303. Source: <code>showcase/_shared/baseline/ganesha.glb</code>.</div>
+      </div>
+      <div class="viewer-card">
+        <div class="head"><div class="name">LingBot-Map · point cloud <span class="pill ok">6 frames</span></div><div class="meta">254,445 points · 0 faces · 3.82 MB GLB</div></div>
+        <model-viewer src="./assets/lingbot_ganesha_6f_points.glb" alt="LingBot-Map 6-frame point cloud of ganesha" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1" environment-image="neutral"></model-viewer>
+        <div class="caption">Feed-forward LingBot-Map (6 frames, 518×518, fp16, scale=2, cam_iter=1, kf=1, kv=64). <code>depth_conf &gt; 1.5</code> kept 1,051,948 of 1,609,944 px (65.3 %); voxel grid diag/512 → 254,445 points. Not aligned to the baseline; coordinates centred, rotated to camera-up = +Y and scaled to a unit diagonal. No object isolation: the tabletop / backdrop is reconstructed with the object and often dominates the cloud.</div>
+      </div>
+    </div>
+    <div class="grid g4" style="margin-top:14px">
+      <div class="stat"><div class="v">518×518</div><div class="l">MODEL INPUT · 6 FRAMES</div></div>
+      <div class="stat"><div class="v">240.6 s</div><div class="l">INFERENCE · 40.11 s/FRAME</div></div>
+      <div class="stat"><div class="v">4,509.6 MB</div><div class="l">PEAK VRAM ALLOC · 5,700.0 MB RESERVED · WDDM SPILL</div></div>
+      <div class="stat"><div class="v">65 %</div><div class="l">PIXELS PASS depth_conf &gt; 1.5 (1,051,948 of 1,609,944)</div></div>
+      <div class="stat"><div class="v">254,445</div><div class="l">POINTS AFTER VOXEL diag/512</div></div>
+      <div class="stat"><div class="v">3.82 MB</div><div class="l">WEB GLB · 3.82 MB PLY IN REPO</div></div>
+      <div class="stat"><div class="v">424.3 s</div><div class="l">WHOLE PROCESS (load + infer + save) · 6 FRAMES</div></div>
+      <div class="stat"><div class="v">59,996 faces</div><div class="l">BASELINE MESH · 3.10 MB GLB</div></div>
+    </div>
+    <div class="note" style="margin-top:14px">Peak VRAM allocated 4,509.6 MB of the card’s 4,096 MB; peak reserved 5,700.0 MB — Windows WDDM spilled the excess into shared system memory.</div>
+  </section>  <section class="scene-block" id="fine_octopus">
+    <h2>fine_octopus <span class="pill ok">6-frame run</span> <span class="pill">6 frames · 518×518</span></h2>
+    <p class="sub">Frames: <code>000.png, 001.png, 002.png, 003.png, 004.png, 005.png</code>. First 6 consecutive zero-padded frames (000.png … 005.png).</p>
+    <div class="split">
+      <div class="viewer-card">
+        <div class="head"><div class="name">Thesis baseline · mesh <span class="pill">export-only, 51 views</span></div><div class="meta">60,000 faces · 66,880 vertices · 2.93 MB GLB</div></div>
+        <model-viewer src="./assets/baseline_fine_octopus.glb" alt="Thesis baseline mesh of fine_octopus" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1"></model-viewer>
+        <div class="caption">Web-optimised copy of the thesis <code>object_display.glb</code> (167,336 faces, 12.76 MB source, 498,045 vertices); source manifest: 51 views, 165.3 s export, peak RSS 9,585.8 MB, peak VRAM 592.0 MB. Encoding: texture 1024×351. Source: <code>showcase/_shared/baseline/fine_octopus.glb</code>.</div>
+      </div>
+      <div class="viewer-card">
+        <div class="head"><div class="name">LingBot-Map · point cloud <span class="pill ok">6 frames</span></div><div class="meta">239,301 points · 0 faces · 3.59 MB GLB</div></div>
+        <model-viewer src="./assets/lingbot_fine_octopus_6f_points.glb" alt="LingBot-Map 6-frame point cloud of fine_octopus" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1" environment-image="neutral"></model-viewer>
+        <div class="caption">Feed-forward LingBot-Map (6 frames, 518×518, fp16, scale=2, cam_iter=1, kf=1, kv=64). <code>depth_conf &gt; 1.5</code> kept 1,609,929 of 1,609,944 px (100.0 %); voxel grid diag/640 → 239,301 points. Not aligned to the baseline; coordinates centred, rotated to camera-up = +Y and scaled to a unit diagonal. No object isolation: the tabletop / backdrop is reconstructed with the object and often dominates the cloud.</div>
+      </div>
+    </div>
+    <div class="grid g4" style="margin-top:14px">
+      <div class="stat"><div class="v">518×518</div><div class="l">MODEL INPUT · 6 FRAMES</div></div>
+      <div class="stat"><div class="v">214.1 s</div><div class="l">INFERENCE · 35.68 s/FRAME</div></div>
+      <div class="stat"><div class="v">4,509.6 MB</div><div class="l">PEAK VRAM ALLOC · 5,700.0 MB RESERVED · WDDM SPILL</div></div>
+      <div class="stat"><div class="v">100 %</div><div class="l">PIXELS PASS depth_conf &gt; 1.5 (1,609,929 of 1,609,944)</div></div>
+      <div class="stat"><div class="v">239,301</div><div class="l">POINTS AFTER VOXEL diag/640</div></div>
+      <div class="stat"><div class="v">3.59 MB</div><div class="l">WEB GLB · 3.59 MB PLY IN REPO</div></div>
+      <div class="stat"><div class="v">291.7 s</div><div class="l">WHOLE PROCESS (load + infer + save) · 6 FRAMES</div></div>
+      <div class="stat"><div class="v">60,000 faces</div><div class="l">BASELINE MESH · 2.93 MB GLB</div></div>
+    </div>
+    <div class="note" style="margin-top:14px">Peak VRAM allocated 4,509.6 MB of the card’s 4,096 MB; peak reserved 5,700.0 MB — Windows WDDM spilled the excess into shared system memory.</div>
+  </section>  <section class="scene-block" id="fine_dino_skull">
+    <h2>fine_dino_skull <span class="pill ok">6-frame run</span> <span class="pill">6 frames · 518×518</span></h2>
+    <p class="sub">Frames: <code>000.png, 001.png, 002.png, 003.png, 004.png, 005.png</code>. First 6 consecutive zero-padded frames (000.png … 005.png).</p>
+    <div class="split">
+      <div class="viewer-card">
+        <div class="head"><div class="name">Thesis baseline · mesh <span class="pill">export-only, 66 views</span></div><div class="meta">154,302 faces · 236,720 vertices · 9.57 MB GLB</div></div>
+        <model-viewer src="./assets/baseline_fine_dino_skull.glb" alt="Thesis baseline mesh of fine_dino_skull" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1"></model-viewer>
+        <div class="caption">Web-optimised copy of the thesis <code>object_display.glb</code> (866,016 faces, 65.43 MB source, 2,586,676 vertices); source manifest: 66 views, 353.3 s export, peak RSS 8,768.4 MB, peak VRAM 592.0 MB. Encoding: web-optimised mesh (hub copy). Source: <code>showcase/hub/site/assets/baseline/fine_dino_skull.glb (same as triposr)</code>.</div>
+      </div>
+      <div class="viewer-card">
+        <div class="head"><div class="name">LingBot-Map · point cloud <span class="pill ok">6 frames</span></div><div class="meta">282,372 points · 0 faces · 4.24 MB GLB</div></div>
+        <model-viewer src="./assets/lingbot_fine_dino_skull_6f_points.glb" alt="LingBot-Map 6-frame point cloud of fine_dino_skull" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1" environment-image="neutral"></model-viewer>
+        <div class="caption">Feed-forward LingBot-Map (6 frames, 518×518, fp16, scale=2, cam_iter=1, kf=1, kv=64). <code>depth_conf &gt; 1.5</code> kept 652,632 of 1,609,944 px (40.5 %); voxel grid diag/800 → 282,372 points. Not aligned to the baseline; coordinates centred, rotated to camera-up = +Y and scaled to a unit diagonal. No object isolation: the tabletop / backdrop is reconstructed with the object and often dominates the cloud.</div>
+      </div>
+    </div>
+    <div class="grid g4" style="margin-top:14px">
+      <div class="stat"><div class="v">518×518</div><div class="l">MODEL INPUT · 6 FRAMES</div></div>
+      <div class="stat"><div class="v">279.6 s</div><div class="l">INFERENCE · 46.59 s/FRAME</div></div>
+      <div class="stat"><div class="v">4,509.6 MB</div><div class="l">PEAK VRAM ALLOC · 5,700.0 MB RESERVED · WDDM SPILL</div></div>
+      <div class="stat"><div class="v">41 %</div><div class="l">PIXELS PASS depth_conf &gt; 1.5 (652,632 of 1,609,944)</div></div>
+      <div class="stat"><div class="v">282,372</div><div class="l">POINTS AFTER VOXEL diag/800</div></div>
+      <div class="stat"><div class="v">4.24 MB</div><div class="l">WEB GLB · 4.24 MB PLY IN REPO</div></div>
+      <div class="stat"><div class="v">367.3 s</div><div class="l">WHOLE PROCESS (load + infer + save) · 6 FRAMES</div></div>
+      <div class="stat"><div class="v">154,302 faces</div><div class="l">BASELINE MESH · 9.57 MB GLB</div></div>
+    </div>
+    <div class="note" style="margin-top:14px">Peak VRAM allocated 4,509.6 MB of the card’s 4,096 MB; peak reserved 5,700.0 MB — Windows WDDM spilled the excess into shared system memory.</div>
+  </section>  <section class="scene-block" id="fine_plant">
+    <h2>fine_plant <span class="pill ok">6-frame run</span> <span class="pill">6 frames · 518×518</span></h2>
+    <p class="sub">Frames: <code>000.png, 001.png, 002.png, 003.png, 004.png, 005.png</code>. First 6 consecutive zero-padded frames (000.png … 005.png).</p>
+    <div class="split">
+      <div class="viewer-card">
+        <div class="head"><div class="name">Thesis baseline · mesh <span class="pill">export-only, 45 views</span></div><div class="meta">45,122 faces · 40,608 vertices · 1.68 MB GLB</div></div>
+        <model-viewer src="./assets/baseline_fine_plant.glb" alt="Thesis baseline mesh of fine_plant" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1"></model-viewer>
+        <div class="caption">Web-optimised copy of the thesis <code>object_display.glb</code> (45,122 faces, 4.47 MB source, 134,457 vertices); source manifest: 45 views, 191.2 s export, peak RSS 9,728.5 MB, peak VRAM 592.0 MB. Encoding: texture 1024×382. Source: <code>showcase/_shared/baseline/fine_plant.glb</code>.</div>
+      </div>
+      <div class="viewer-card">
+        <div class="head"><div class="name">LingBot-Map · point cloud <span class="pill ok">6 frames</span></div><div class="meta">266,806 points · 0 faces · 4.00 MB GLB</div></div>
+        <model-viewer src="./assets/lingbot_fine_plant_6f_points.glb" alt="LingBot-Map 6-frame point cloud of fine_plant" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1" environment-image="neutral"></model-viewer>
+        <div class="caption">Feed-forward LingBot-Map (6 frames, 518×518, fp16, scale=2, cam_iter=1, kf=1, kv=64). <code>depth_conf &gt; 1.5</code> kept 1,606,181 of 1,609,944 px (99.8 %); voxel grid diag/512 → 266,806 points. Not aligned to the baseline; coordinates centred, rotated to camera-up = +Y and scaled to a unit diagonal. No object isolation: the tabletop / backdrop is reconstructed with the object and often dominates the cloud.</div>
+      </div>
+    </div>
+    <div class="grid g4" style="margin-top:14px">
+      <div class="stat"><div class="v">518×518</div><div class="l">MODEL INPUT · 6 FRAMES</div></div>
+      <div class="stat"><div class="v">164.6 s</div><div class="l">INFERENCE · 27.43 s/FRAME</div></div>
+      <div class="stat"><div class="v">4,509.6 MB</div><div class="l">PEAK VRAM ALLOC · 5,700.0 MB RESERVED · WDDM SPILL</div></div>
+      <div class="stat"><div class="v">100 %</div><div class="l">PIXELS PASS depth_conf &gt; 1.5 (1,606,181 of 1,609,944)</div></div>
+      <div class="stat"><div class="v">266,806</div><div class="l">POINTS AFTER VOXEL diag/512</div></div>
+      <div class="stat"><div class="v">4.00 MB</div><div class="l">WEB GLB · 4.00 MB PLY IN REPO</div></div>
+      <div class="stat"><div class="v">248.6 s</div><div class="l">WHOLE PROCESS (load + infer + save) · 6 FRAMES</div></div>
+      <div class="stat"><div class="v">45,122 faces</div><div class="l">BASELINE MESH · 1.68 MB GLB</div></div>
+    </div>
+    <div class="note" style="margin-top:14px">Peak VRAM allocated 4,509.6 MB of the card’s 4,096 MB; peak reserved 5,700.0 MB — Windows WDDM spilled the excess into shared system memory.</div>
+  </section>  <section class="scene-block" id="dinoRing">
+    <h2>dinoRing <span class="pill ok">6-frame run</span> <span class="pill">6 frames · 518×392</span></h2>
+    <p class="sub">Frames: <code>dinoR0001.png, dinoR0002.png, dinoR0003.png, dinoR0004.png, dinoR0005.png, dinoR0006.png</code>. First 6 consecutive frames (dinoR0001.png … dinoR0006.png).</p>
+    <div class="split">
+      <div class="viewer-card">
+        <div class="head"><div class="name">Thesis baseline · mesh <span class="pill">export-only, 48 views</span></div><div class="meta">64,999 faces · 32,578 vertices · 1.95 MB GLB</div></div>
+        <model-viewer src="./assets/baseline_dinoRing.glb" alt="Thesis baseline mesh of dinoRing" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1"></model-viewer>
+        <div class="caption">Web-optimised copy of the thesis <code>object_display.glb</code> (675,987 faces, 52.13 MB source, 2,027,961 vertices); source manifest: 48 views, 375.6 s export, peak RSS 8,211.8 MB, peak VRAM 616.0 MB. Encoding: vertex-colour. Source: <code>showcase/_shared/baseline/dinoRing.glb</code>.</div>
+      </div>
+      <div class="viewer-card">
+        <div class="head"><div class="name">LingBot-Map · point cloud <span class="pill ok">6 frames</span></div><div class="meta">270,127 points · 0 faces · 4.05 MB GLB</div></div>
+        <model-viewer src="./assets/lingbot_dinoRing_6f_points.glb" alt="LingBot-Map 6-frame point cloud of dinoRing" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1" environment-image="neutral"></model-viewer>
+        <div class="caption">Feed-forward LingBot-Map (6 frames, 518×392, fp16, scale=2, cam_iter=1, kf=1, kv=64). <code>depth_conf &gt; 1.5</code> kept 903,616 of 1,218,336 px (74.2 %); voxel grid diag/400 → 270,127 points. Not aligned to the baseline; coordinates centred, rotated to camera-up = +Y and scaled to a unit diagonal. No object isolation: the tabletop / backdrop is reconstructed with the object and often dominates the cloud.</div>
+      </div>
+    </div>
+    <div class="grid g4" style="margin-top:14px">
+      <div class="stat"><div class="v">518×392</div><div class="l">MODEL INPUT · 6 FRAMES</div></div>
+      <div class="stat"><div class="v">110.1 s</div><div class="l">INFERENCE · 18.36 s/FRAME</div></div>
+      <div class="stat"><div class="v">4,072.9 MB</div><div class="l">PEAK VRAM ALLOC · 4,860.0 MB RESERVED · WDDM SPILL</div></div>
+      <div class="stat"><div class="v">74 %</div><div class="l">PIXELS PASS depth_conf &gt; 1.5 (903,616 of 1,218,336)</div></div>
+      <div class="stat"><div class="v">270,127</div><div class="l">POINTS AFTER VOXEL diag/400</div></div>
+      <div class="stat"><div class="v">4.05 MB</div><div class="l">WEB GLB · 4.05 MB PLY IN REPO</div></div>
+      <div class="stat"><div class="v">199.2 s</div><div class="l">WHOLE PROCESS (load + infer + save) · 6 FRAMES</div></div>
+      <div class="stat"><div class="v">64,999 faces</div><div class="l">BASELINE MESH · 1.95 MB GLB</div></div>
+    </div>
+    <div class="note" style="margin-top:14px">Peak VRAM allocated 4,072.9 MB of the card’s 4,096 MB; peak reserved 4,860.0 MB — Windows WDDM spilled the excess into shared system memory.</div>
+  </section>  <section class="scene-block" id="fine_flower">
+    <h2>fine_flower <span class="pill ok">6-frame run</span> <span class="pill">6 frames · 518×350</span></h2>
+    <p class="sub">Frames: <code>000.png, 001.png, 002.png, 003.png, 004.png, 005.png</code>. First 6 consecutive zero-padded frames (000.png … 005.png).</p>
+    <div class="split">
+      <div class="viewer-card">
+        <div class="head"><div class="name">Thesis baseline <span class="pill warn">not embedded</span></div><div class="meta">no web GLB</div></div>
+        <div class="caption" style="padding:14px 6px">No web-optimised baseline GLB exists for this scene. Source mesh per thesis manifest: 2,379,158 faces, 7,137,474 vertices, 176.98 MB <code>object_display.glb</code> (60 views; stage runtime 613.6 s, peak RSS 9,973.1 MB) — not embedded here.</div>
+      </div>
+      <div class="viewer-card">
+        <div class="head"><div class="name">LingBot-Map · point cloud <span class="pill ok">6 frames</span></div><div class="meta">229,721 points · 0 faces · 3.45 MB GLB</div></div>
+        <model-viewer src="./assets/lingbot_fine_flower_6f_points.glb" alt="LingBot-Map 6-frame point cloud of fine_flower" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1" environment-image="neutral"></model-viewer>
+        <div class="caption">Feed-forward LingBot-Map (6 frames, 518×350, fp16, scale=2, cam_iter=1, kf=1, kv=64). <code>depth_conf &gt; 1.5</code> kept 1,084,259 of 1,087,800 px (99.7 %); voxel grid diag/512 → 229,721 points. Not aligned to the baseline; coordinates centred, rotated to camera-up = +Y and scaled to a unit diagonal. No object isolation: the tabletop / backdrop is reconstructed with the object and often dominates the cloud.</div>
+      </div>
+    </div>
+    <div class="grid g4" style="margin-top:14px">
+      <div class="stat"><div class="v">518×350</div><div class="l">MODEL INPUT · 6 FRAMES</div></div>
+      <div class="stat"><div class="v">93.4 s</div><div class="l">INFERENCE · 15.56 s/FRAME</div></div>
+      <div class="stat"><div class="v">3,926.4 MB</div><div class="l">PEAK VRAM ALLOC · 4,592.0 MB RESERVED · WDDM SPILL</div></div>
+      <div class="stat"><div class="v">100 %</div><div class="l">PIXELS PASS depth_conf &gt; 1.5 (1,084,259 of 1,087,800)</div></div>
+      <div class="stat"><div class="v">229,721</div><div class="l">POINTS AFTER VOXEL diag/512</div></div>
+      <div class="stat"><div class="v">3.45 MB</div><div class="l">WEB GLB · 3.45 MB PLY IN REPO</div></div>
+      <div class="stat"><div class="v">189.4 s</div><div class="l">WHOLE PROCESS (load + infer + save) · 6 FRAMES</div></div>
+      <div class="stat"><div class="v">—</div><div class="l">NO WEB BASELINE</div></div>
+    </div>
+    <div class="note" style="margin-top:14px">Peak VRAM allocated 3,926.4 MB of the card’s 4,096 MB; peak reserved 4,592.0 MB — Windows WDDM spilled the excess into shared system memory.</div>
+  </section>  <section class="scene-block" id="templeSparse">
+    <h2>templeSparse <span class="pill ok">6-frame run</span> <span class="pill">6 frames · 518×392</span></h2>
+    <p class="sub">Frames: <code>templeSR0001.png, templeSR0002.png, templeSR0003.png, templeSR0004.png, templeSR0005.png, templeSR0006.png</code>. First 6 frames of the 16-image sparse ring (templeSR0001.png … templeSR0006.png) — a sparse, non-consecutive coverage; frames are index-consecutive as provided. Inference wall-clock for this scene was 2,201 s (367 s/frame) because the machine was starved for RAM (~0.4 GB free, another job running concurrently); the same 518×392 shape took 90–110 s in the other scenes.</p>
+    <div class="split">
+      <div class="viewer-card">
+        <div class="head"><div class="name">Thesis baseline <span class="pill warn">not embedded</span></div><div class="meta">no web GLB</div></div>
+        <div class="caption" style="padding:14px 6px">No thesis baseline exists for this scene (no final/object_display.glb in obj3d-agents output; no baseline). Only the LingBot-Map result is shown.</div>
+      </div>
+      <div class="viewer-card">
+        <div class="head"><div class="name">LingBot-Map · point cloud <span class="pill ok">6 frames</span></div><div class="meta">238,816 points · 0 faces · 3.58 MB GLB</div></div>
+        <model-viewer src="./assets/lingbot_templeSparse_6f_points.glb" alt="LingBot-Map 6-frame point cloud of templeSparse" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1" environment-image="neutral"></model-viewer>
+        <div class="caption">Feed-forward LingBot-Map (6 frames, 518×392, fp16, scale=2, cam_iter=1, kf=1, kv=64). <code>depth_conf &gt; 1.5</code> kept 239,058 of 1,218,336 px (19.6 %); voxel grid diag/1600 → 238,816 points. Not aligned to the baseline; coordinates centred, rotated to camera-up = +Y and scaled to a unit diagonal. No object isolation: the tabletop / backdrop is reconstructed with the object and often dominates the cloud.</div>
+      </div>
+    </div>
+    <div class="grid g4" style="margin-top:14px">
+      <div class="stat"><div class="v">518×392</div><div class="l">MODEL INPUT · 6 FRAMES</div></div>
+      <div class="stat"><div class="v">2,201.1 s</div><div class="l">INFERENCE · 366.85 s/FRAME</div></div>
+      <div class="stat"><div class="v">4,072.9 MB</div><div class="l">PEAK VRAM ALLOC · 4,860.0 MB RESERVED · WDDM SPILL</div></div>
+      <div class="stat"><div class="v">20 %</div><div class="l">PIXELS PASS depth_conf &gt; 1.5 (239,058 of 1,218,336)</div></div>
+      <div class="stat"><div class="v">238,816</div><div class="l">POINTS AFTER VOXEL diag/1600</div></div>
+      <div class="stat"><div class="v">3.58 MB</div><div class="l">WEB GLB · 3.58 MB PLY IN REPO</div></div>
+      <div class="stat"><div class="v">2,276.3 s</div><div class="l">WHOLE PROCESS (load + infer + save) · 6 FRAMES</div></div>
+      <div class="stat"><div class="v">—</div><div class="l">NO WEB BASELINE</div></div>
+    </div>
+    <div class="note" style="margin-top:14px">Peak VRAM allocated 4,072.9 MB of the card’s 4,096 MB; peak reserved 4,860.0 MB — Windows WDDM spilled the excess into shared system memory.</div>
+  </section>  <div class="note" style="margin-top:22px"><strong>Not run in this pass:</strong> <code>fine_fence</code> — skipped at the time-box — square 518×518 scenes took ~7 min each with heavy WDDM spill; no web baseline GLB exists for this scene (manifest: 1.95 M faces, 144 MB source); <code>dinoSparse</code> — not run — the batch was stopped at the time-box after the machine stalled for ~36 min on templeSparse; <code>ignatius</code> — not run — the batch was stopped at the time-box; its notebook frames are 1920×1080 (every 4th source frame) and would crop to 518×294</div>
+
+  <footer>Identical pipeline and caveats as the <a href="./index.html#gaps">main page’s Known gaps</a> (point cloud, not a mesh; no object isolation; reduced fp16/SDPA settings; VRAM at or past the 4,096 MB card limit with WDDM spill where noted; arbitrary non-metric world frame). Source links: <a href="https://github.com/Robbyant/lingbot-map" target="_blank" rel="noopener">GitHub</a> · <a href="https://huggingface.co/robbyant/lingbot-map" target="_blank" rel="noopener">HF model</a> · <a href="https://arxiv.org/abs/2604.14141" target="_blank" rel="noopener">arXiv 2604.14141</a>. Upstream demo, not thesis data, is not shown here.</footer>
+</main>
+</body>
+</html>
