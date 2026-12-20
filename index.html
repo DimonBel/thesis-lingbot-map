@@ -96,7 +96,7 @@
     </div>
     <div class="toc">
       <a href="#what">What it does</a><a href="#result">Result</a><a href="#compare">Baseline comparison</a>
-      <a href="#twelve">12-frame attempt</a><a href="#scenes">More thesis scenes</a><a href="#how">How it ran on 4 GB</a><a href="#gaps">Known gaps</a><a href="#files">Files &amp; sources</a>
+      <a href="#twelve">12-frame attempt</a><a href="#colab">Colab T4 16-frame</a><a href="#scenes">More thesis scenes</a><a href="#how">How it ran on 4 GB</a><a href="#gaps">Known gaps</a><a href="#files">Files &amp; sources</a>
     </div>
   </div>
 </header>
@@ -222,6 +222,58 @@
     </div>
   </div>
 
+  <h2 id="colab">Upgrade run — Colab Tesla T4, 16 frames, no VRAM spill</h2>
+  <p class="sub">The same model, fp16 checkpoint and flags were run on a Colab Tesla T4 (16 GB VRAM, 12 GB RAM) over <strong>16 consecutive frames</strong> (<code>templeR0001–0016</code>) instead of 6 — no 4 GB card, so no WDDM spill, and an order of magnitude faster per frame. The honest catch: the depth-confidence collapse at frame 6 persists, so the extra 10 frames contribute almost no trusted geometry (per-frame evidence below).</p>
+
+  <div class="split">
+    <div class="viewer-card">
+      <div class="head">
+        <div class="name">Thesis baseline · mesh <span class="pill">export-only, 47 views</span></div>
+        <div class="meta">64,979 faces · 32,551 vertices · 1.95 MB GLB</div>
+      </div>
+      <model-viewer src="./assets/baseline_templeRing.glb" alt="Thesis baseline mesh of templeRing" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1"></model-viewer>
+      <div class="caption">Same web-optimised baseline copy as the comparison above (baked from the provided <code>object_display.glb</code>; export-only build).</div>
+    </div>
+    <div class="viewer-card">
+      <div class="head">
+        <div class="name">LingBot-Map · Colab T4, 16 frames <span class="pill ok">no spill</span></div>
+        <div class="meta">269,356 points · 0 faces · 4.04 MB GLB</div>
+      </div>
+      <model-viewer src="./assets/lingbot_templeRing_16f_colabT4_points.glb" alt="LingBot-Map templeRing point cloud, 16 frames on Colab Tesla T4" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1" environment-image="neutral"></model-viewer>
+      <div class="caption">16 frames, 518×392, same recipe (fp16 <code>fastforks/lingbot-map-fp16</code> rev <code>3fa1caeb</code>, scale=2, cam_iter=1, kf=1, kv=64, SDPA; upstream snapshot <code>238d9d7</code>, torch 2.9.1+cu128, Python 3.11.16). <code>depth_conf &gt; 1.5</code> kept 563,661 of 3,248,896 px (17.3 %) → voxel diag/512 → 269,356 points (4.04 MB GLB; 4.04 MB PLY also in repo). Only frames 1–5 pass the threshold, so this is the same front-facade shell as the 6-frame local run with a finer voxel grid — not 16 frames of geometry.</div>
+    </div>
+  </div>
+
+  <div class="grid g4" style="margin-top:16px">
+    <div class="stat"><div class="v">Tesla T4 16 GB</div><div class="l">COLAB GPU · 12 GB RAM · torch 2.9.1+cu128 · Python 3.11.16</div></div>
+    <div class="stat"><div class="v">16 frames</div><div class="l">templeR0001–0016 (consecutive)</div></div>
+    <div class="stat"><div class="v">21.4 s</div><div class="l">INFERENCE · 1.34 s/FRAME (vs 90.8 s / 15.1 s local)</div></div>
+    <div class="stat"><div class="v">87.6 s</div><div class="l">WHOLE PROCESS (vs 157.5 s local)</div></div>
+    <div class="stat"><div class="v">3,563 MB</div><div class="l">PEAK RAM</div></div>
+    <div class="stat"><div class="v">5,540 MB</div><div class="l">PEAK VRAM ALLOCATED · 7,046 MB RESERVED OF 14,913 MB (NO SPILL)</div></div>
+    <div class="stat"><div class="v">563,661 px</div><div class="l">PASS depth_conf &gt; 1.5 (17.3 % of 3,248,896) — ≈ 6-frame run’s 558,902</div></div>
+    <div class="stat"><div class="v">269,356</div><div class="l">POINTS AFTER VOXEL diag/512 · 4.04 MB GLB</div></div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <table>
+      <thead><tr><th>Measured</th><th>Local GTX 1650 SUPER 4 GB — 6 frames</th><th>Colab Tesla T4 16 GB — 16 frames</th></tr></thead>
+      <tbody>
+        <tr><td>Frames / input</td><td>6 · 518×392</td><td>16 · 518×392</td></tr>
+        <tr><td>Inference</td><td>90.8 s (15.1 s/frame)</td><td><strong>21.4 s (1.34 s/frame)</strong></td></tr>
+        <tr><td>Whole process</td><td>157.5 s</td><td><strong>87.6 s</strong></td></tr>
+        <tr><td>Peak VRAM alloc / reserved</td><td>4,072.9 / 4,860 MB → WDDM spill past 4,096 MB</td><td><strong>5,539.7 / 7,046 MB of 14,913 MB → no spill</strong></td></tr>
+        <tr><td>Host RAM</td><td>not instrumented</td><td>3,563 MB peak</td></tr>
+        <tr><td>Pixels passing depth_conf &gt; 1.5</td><td>558,902 of 1,218,336 (45.9 %)</td><td>563,661 of 3,248,896 (17.3 %) — +0.9 % over 6 frames</td></tr>
+        <tr><td>Cloud / GLB</td><td>219,510 pts (diag/400) · 3.29 MB</td><td>269,356 pts (diag/512) · 4.04 MB</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note" style="margin-top:16px">
+    <strong>Confidence collapse persists at 16 frames on a T4 (checked in <code>run_info.json</code>):</strong> per-frame median <code>depth_conf</code> is 1.70, 1.65, 1.77, 1.72, 1.72 for <code>templeR0001–0005</code> (53–58 % of pixels &gt; 1.5), then drops to 1.01 at <code>templeR0006</code> (1.2 % pass) and stays ≈ 1.00–1.01 through <code>templeR0016</code> (0–1.5 % pass). With the same upstream threshold the 16-frame run keeps about the same number of points as the 6-frame run (563,661 vs 558,902 px) — the extra 10 frames add almost no trusted geometry. Since this happens both on the 4 GB card (with spill) and on a 16 GB T4 (no spill), it is not a low-VRAM artefact; the cause (e.g. the abrupt turntable view change between frames 5 and 6, or the reduced settings) was not isolated. Treat this card as a speed/hardware validation, not a completeness gain.
+  </div>
+
   <!-- SCENES-SUMMARY:START -->
   <h2 id="scenes">More thesis scenes — the same 6-frame run</h2>
   <p class="sub">Follow-up across the other 11 thesis scenes (with the templeRing deep-dive above that makes 12 of 12) with the identical recipe as the templeRing primary result (6 consecutive frames, canonical 518-px crop, <code>num_scale_frames=2</code>, <code>camera_num_iterations=1</code>, <code>keyframe_interval=1</code>, <code>kv_window=64</code>, fp16 safetensors, SDPA, CPU output offload, same GTX 1650 SUPER). Frames were taken as the first 6 in natural filename order (bust: numeric 0–5; ganesha: filename timestamps; ignatius: every 4th source frame). Per-scene comparison cards (baseline mesh vs LingBot-Map point cloud, side by side): <a href="./scenes.html"><strong>open the scene cards →</strong></a></p>
@@ -238,8 +290,9 @@
     <tr><td><a href="./scenes.html#templeSparse"><strong>templeSparse</strong></a></td><td>6</td><td class="num">518×392</td><td class="num">2,201.1 s (366.85 s/fr)</td><td class="num">4,072.9 MB alloc · 4,860.0 MB reserved (WDDM spill)</td><td class="num">19.6 % (239,058)</td><td class="num">238,816</td><td class="num">3.58 MB</td><td>60,000 faces · 3.41 MB</td><td><a href="./scenes.html#templeSparse">view →</a></td></tr>
     <tr><td><a href="./scenes.html#dinoSparse"><strong>dinoSparse</strong></a></td><td>6</td><td class="num">518×392</td><td class="num">183.1 s (30.52 s/fr)</td><td class="num">4,072.9 MB alloc · 4,860.0 MB reserved (WDDM spill)</td><td class="num">20.6 % (250,602)</td><td class="num">250,123</td><td class="num">3.75 MB</td><td>60,000 faces · 3.01 MB</td><td><a href="./scenes.html#dinoSparse">view →</a></td></tr>
     <tr><td><a href="./scenes.html#ignatius"><strong>ignatius</strong></a></td><td>6</td><td class="num">518×294</td><td class="num">120.1 s (20.01 s/fr)</td><td class="num">3,731.0 MB alloc · 4,302.0 MB reserved (WDDM spill)</td><td class="num">74.1 % (676,665)</td><td class="num">194,733</td><td class="num">2.92 MB</td><td>58,120 faces · 1.68 MB</td><td><a href="./scenes.html#ignatius">view →</a></td></tr>
+    <tr><td><a href="./index.html#colab"><strong>templeRing (Colab T4)</strong></a> <span class="pill ok">16-frame upgrade</span></td><td>16</td><td class="num">518×392</td><td class="num">21.4 s (1.34 s/fr)</td><td class="num">5,539.7 MB alloc · 7,046.0 MB reserved (no spill)</td><td class="num">17.3 % (563,661)</td><td class="num">269,356</td><td class="num">4.04 MB</td><td>64,979 faces · 1.95 MB</td><td><a href="./index.html#colab">view →</a></td></tr>
     </tbody></table></div>
-  <p class="sub" style="margin-top:10px">Baselines: web-optimised copies from <code>showcase/_shared/baseline</code> (bust, ganesha, fine_octopus, fine_plant, dinoRing) and from <code>showcase/triposr/site/baseline</code> / <code>showcase/hub/site/assets/baseline</code> (fine_dino_skull, fine_fence, fine_flower, dinoSparse, ignatius, templeSparse); they are export-only mesh builds of the thesis, not reconstructions by LingBot-Map. Every LingBot-Map result is a vertex-coloured point cloud (POINTS primitive), not a mesh, and is not aligned to the baseline. WDDM spill is flagged where peak reserved exceeded the 4,096 MB card.</p>
+  <p class="sub" style="margin-top:10px">Baselines: web-optimised copies from <code>showcase/_shared/baseline</code> (bust, ganesha, fine_octopus, fine_plant, dinoRing) and from <code>showcase/triposr/site/baseline</code> / <code>showcase/hub/site/assets/baseline</code> (fine_dino_skull, fine_fence, fine_flower, dinoSparse, ignatius, templeSparse); they are export-only mesh builds of the thesis, not reconstructions by LingBot-Map. Every LingBot-Map result is a vertex-coloured point cloud (POINTS primitive), not a mesh, and is not aligned to the baseline. WDDM spill is flagged where peak reserved exceeded the 4,096 MB card. The last row is the templeRing <strong>upgrade run on a Colab Tesla T4</strong> (16 GB, no spill, 16 frames): 11× faster per frame than the local card, but the depth-confidence collapse at frame 6 persists — 563,661 px pass <code>conf &gt; 1.5</code> (≈ the 6-frame run’s 558,902), so the extra 10 frames add almost no trusted geometry. Full card: <a href="./index.html#colab">templeRing — Colab T4, 16 frames</a>.</p>
   <!-- SCENES-SUMMARY:END -->
 
   <h2 id="how">How it ran on a 4 GB GPU</h2>
@@ -299,8 +352,8 @@ python build_glb.py --npz work/t6_518/world_points_downsampled.npz --out final_p
     <li><strong>Reduced accuracy settings.</strong> fp16 third-party checkpoint instead of official fp32, SDPA instead of FlashInfer, <code>camera_num_iterations=1</code> (default 4), <code>num_scale_frames=2</code> (default 8), torch 2.9.1+cu126 instead of 2.8.0+cu128, Python 3.12 instead of 3.10.</li>
     <li><strong>Arbitrary world frame.</strong> LingBot-Map’s coordinates are not metric and not aligned to the baseline. The GLB was centred on the cloud median, uniformly scaled to a unit diagonal, and rotated so the mean camera-up of frames 1–5 maps to +Y (computed from the predicted extrinsics). No ICP/alignment to the baseline was attempted.</li>
     <li><strong>Baseline is export-only.</strong> Per <code>final/evaluation.json</code> (“an external mesh was provided, no reconstruction stage ran”); its numbers are from the thesis manifest, not re-measured here.</li>
-    <li><strong>Not measured:</strong> host RAM peak, reconstruction accuracy (no ground truth used), timings on a larger GPU. Upstream’s “~20 FPS” figure is for datacenter GPUs and is not achieved here (≈ 0.07 frames/s during streaming inference, ≈ 0.04 frames/s end-to-end including load).</li>
-    <li><strong>Other thesis scenes</strong> — this deep-dive page covers templeRing only; the other 11 thesis scenes (bust, ganesha, fine_octopus, fine_dino_skull, fine_plant, dinoRing, fine_fence, fine_flower, templeSparse, dinoSparse, ignatius) have their own 6-frame runs and baseline comparisons in the multi-scene follow-up (<a href="#scenes">summary table above</a> · <a href="./scenes.html">scene cards</a>). Those cards carry the same caveats (point cloud, no isolation, WDDM spill, reduced settings).</li>
+    <li><strong>Not measured:</strong> host RAM peak on the local GTX 1650 run, reconstruction accuracy (no ground truth used). The only larger-GPU datapoint is the <a href="#colab">Colab Tesla T4 16-frame upgrade</a> (21.4 s inference, no VRAM spill — but the same frame-6 confidence collapse). Upstream’s “~20 FPS” figure is for datacenter GPUs and is not achieved on this 4 GB card (≈ 0.07 frames/s during streaming inference, ≈ 0.04 frames/s end-to-end including load).</li>
+    <li><strong>Other thesis scenes</strong> — this deep-dive page covers templeRing only; the other 11 thesis scenes (bust, ganesha, fine_octopus, fine_dino_skull, fine_plant, dinoRing, fine_fence, fine_flower, templeSparse, dinoSparse, ignatius) have their own 6-frame runs and baseline comparisons in the multi-scene follow-up (<a href="#scenes">summary table above</a> · <a href="./scenes.html">scene cards</a>). Those cards carry the same caveats (point cloud, no isolation, WDDM spill, reduced settings). A 16-frame Colab Tesla T4 upgrade of templeRing (no spill, 21.4 s inference, same confidence collapse) is in <a href="#colab">Colab T4 / 16-frame</a>.</li>
   </ul>
 
   <h2 id="files">Files &amp; sources</h2>
